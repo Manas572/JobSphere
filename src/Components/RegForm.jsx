@@ -11,7 +11,16 @@ function getErrorMessage(error, accountCreated) {
         : 'Registration failed. Please try again.';
 
     if (!responseData) return fallback;
-    if (typeof responseData === 'string') return responseData;
+    if (typeof responseData === 'string') {
+        const contentType = error.response?.headers?.['content-type'] || '';
+        const looksLikeHtml = /<!doctype html|<html[\s>]|<body[\s>]|<ol[\s>]/i.test(responseData);
+        if (contentType.includes('text/html') || looksLikeHtml) {
+            return error.response?.status === 404
+                ? 'The registration endpoint was not found. Please try again later.'
+                : 'The server returned an unexpected response. Please try again.';
+        }
+        return responseData;
+    }
     if (responseData.detail) return responseData.detail;
 
     const preferredFields = ['password', 'email', 'company_name', 'location', 'non_field_errors'];
