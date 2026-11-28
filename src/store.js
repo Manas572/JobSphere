@@ -25,21 +25,42 @@ export const useusedq = create((set) => ({
 }));
 
 
-export const useResumeStore = create((set) => ({
-  title: "Untitled",
+const createResumeDraft = () => ({
+  resumeId: null,
+  slug: null,
+  title: "Untitled Resume",
   accentColor: "#3B82F6",
   isPublic: false,
   professional_summary: "",
-  template: "Classic",
+  template: "classic",
   included_educations: [],
   included_experiences: [],
   included_projects: [],
   included_skills: [],
+});
+
+export const useResumeStore = create((set) => ({
+  ...createResumeDraft(),
   setTitle: (title) => set({ title }),
   setAccentColor: (accentColor) => set({ accentColor }),
-  setProSum: (professional_summary) =>set({ professional_summary }),
+  setProSum: (professional_summary) => set({ professional_summary }),
   setIsPublic: (isPublic) => set({ isPublic }),
-  setTemplate: (template) => set({ template }),
+  setTemplate: (template) => set({ template: template.toLowerCase() }),
+  setSavedResume: (resume) => set({ resumeId: resume.id, slug: resume.slug }),
+  loadResume: (resume) => set({
+    resumeId: resume.id,
+    slug: resume.slug,
+    title: resume.title || "Untitled Resume",
+    accentColor: resume.accent_color || "#3B82F6",
+    isPublic: Boolean(resume.public),
+    professional_summary: resume.professional_summary || "",
+    template: (resume.template || "classic").toLowerCase(),
+    included_educations: resume.included_educations || [],
+    included_experiences: resume.included_experiences || [],
+    included_projects: resume.included_projects || [],
+    included_skills: resume.included_skills || [],
+  }),
+  resetResume: () => set(createResumeDraft()),
   toggleList: (field, id) =>
     set((state) => ({
       [field]: state[field].includes(id)

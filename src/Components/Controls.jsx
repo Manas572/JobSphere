@@ -7,24 +7,61 @@ import { useexpinfo } from '../Queries/Explist';
 import { useproinfo } from '../Queries/Prolist';
 import { useSkillinfo } from '../Queries/Skillfetch';
 import Checkbox from './Checkbox';
-import { usePersonalInfo } from '../Queries/Personalinfofetch';
-import { useResCreate } from '../Queries/ResCrete';
+import { useSaveResume } from '../Queries/Resume';
 
 
 const Controls = () => {
-  const { title, setTitle, isPublic, setIsPublic, accentColor, setAccentColor, professional_summary, setProSum,template,setTemplate,included_educations,included_experiences,included_skills,included_projects} = useResumeStore();
+  const {
+    resumeId,
+    slug,
+    setSavedResume,
+    title,
+    setTitle,
+    isPublic,
+    setIsPublic,
+    accentColor,
+    setAccentColor,
+    professional_summary,
+    setProSum,
+    template,
+    setTemplate,
+    included_educations,
+    included_experiences,
+    included_skills,
+    included_projects,
+  } = useResumeStore();
   const [step, setStep] = useState(1);
   const { data: edu_list } = useeduinfo();
   const { data: exp_list } = useexpinfo();
   const { data: pro_list } = useproinfo();
   const { data: skill_list } = useSkillinfo();
-  const resreg=useResCreate()
-  const handleRegister = () => {
-    resreg.mutate({
-      title,public:isPublic,template:template.toLowerCase(),accent_color:accentColor,professional_summary,included_educations,included_experiences,included_projects,included_skills
-    });
-    setTimeout(() => window.print(), 150);
+  const saveResume = useSaveResume();
+  const handleRegister = async () => {
+    try {
+      const savedResume = await saveResume.mutateAsync({
+        id: resumeId,
+        payload: {
+          title,
+          public: isPublic,
+          template,
+          accent_color: accentColor,
+          professional_summary,
+          included_educations,
+          included_experiences,
+          included_projects,
+          included_skills,
+        },
+      });
+      setSavedResume(savedResume);
+      window.setTimeout(() => window.print(), 150);
+    } catch {
+      // The mutation error is rendered beside the save button.
+    }
   };
+  const errorData = saveResume.error?.response?.data;
+  const errorMessage = errorData
+    ? typeof errorData === 'string' ? errorData : JSON.stringify(errorData)
+    : saveResume.error?.message;
 
   return (
     <div className="w-1/2 p-8 overflow-y-auto border-r border-zinc-800 flex flex-col h-full print:hidden">
@@ -62,9 +99,9 @@ const Controls = () => {
               onChange={(e) => setTemplate(e.target.value)}
               className="bg-zinc-900 border border-zinc-800 rounded p-2 text-white outline-none focus:border-zinc-600 cursor-pointer"
             >
-              <option value="Classic">Classic</option>
-              <option value="Minimal">Minimal</option>
-              <option value="Modern">Modern</option>
+              <option value="classic">Classic</option>
+              <option value="minimal">Minimal</option>
+              <option value="modern">Modern</option>
             </select>
           </div>
 
@@ -92,9 +129,9 @@ const Controls = () => {
             />
           </div>
         )}
-        {step === 2 && <Checkbox title="Education" items={edu_list} field="included_educations" displayKey="institution" />}
+        {step === 2 && <Checkbox title="Education" items={edu_list} field="included_educations" displayKey="institute" />}
         {step === 3 && <Checkbox title="Experience" items={exp_list} field="included_experiences" displayKey="company" />}
-        {step === 4 && <Checkbox title="Projects" items={pro_list} field="included_projects" displayKey="title" />}
+        {step === 4 && <Checkbox title="Projects" items={pro_list} field="included_projects" displayKey="name" />}
         {step === 5 && <Checkbox title="Skills" items={skill_list} field="included_skills" displayKey="name" />}
       </div>
       <div className="max-w-md pt-6 border-t border-zinc-800 flex justify-between gap-4 mt-auto">
@@ -115,12 +152,19 @@ const Controls = () => {
         ) : (
           <button 
             onClick={handleRegister}
-            className="px-4 py-2 bg-blue-600 text-white font-medium rounded hover:bg-blue-500 transition-colors flex-1"
+            disabled={saveResume.isPending}
+            className="px-4 py-2 bg-blue-600 text-white font-medium rounded hover:bg-blue-500 transition-colors flex-1 disabled:opacity-60 disabled:cursor-wait"
           >
-            Register Resume
+            {saveResume.isPending ? 'Saving…' : resumeId ? 'Save Changes & Print' : 'Save & Print'}
           </button>
         )}
       </div>
+      {errorMessage && <p role="alert" className="max-w-md mt-3 text-sm text-red-400">Could not save resume: {errorMessage}</p>}
+      {saveResume.isSuccess && slug && isPublic && (
+        <Link to={`/public/resume/${slug}`} target="_blank" rel="noreferrer" className="max-w-md mt-3 text-sm text-blue-300 hover:underline">
+          Open public resume
+        </Link>
+      )}
     </div>
   );
 };

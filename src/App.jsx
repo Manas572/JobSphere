@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Route,Routes } from 'react-router-dom'
 import LoginPage from './Pages/LoginPage'
 import RegPage from './Pages/RegPage'
@@ -12,6 +11,7 @@ import ProjectUpdateForm from './Components/Proupdform'
 import ExperienceUpdateForm from './Components/Expupdform'
 import Resume from './Pages/Resume'
 import ResCreate from './Pages/ResCreate'
+import PublicResume from './Pages/PublicResume'
 import Interview from './Pages/Interview'
 import InterviewPage from './Components/Intpage'
 import RecruiterDashboard from './Rec_pages/RecruiterDashboard'
@@ -28,6 +28,8 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/resume" element={<Resume />} />
         <Route path="/resume/createres" element={<ResCreate />} />
+        <Route path="/resume/createres/:id" element={<ResCreate />} />
+        <Route path="/public/resume/:slug" element={<PublicResume />} />
         <Route path="/jobs" element={<Jobpage />} />
         <Route path="/interview" element={<Interview />} />
          <Route path="/interview/session" element={<InterviewPage />} />

@@ -20,13 +20,14 @@ const Preview = () => {
     const sel_exp= exp_list?.filter(exp=>(included_experiences.includes(exp.id)))
     const sel_pro= pro_list?.filter(pro=>(included_projects.includes(pro.id)))
     const sel_skill= skill_list?.filter(skill=>(included_skills.includes(skill.id)))
-    if(template==='Classic'){
+    if(template==='classic'){
         return <Classic edu_list={sel_edu} exp_list={sel_exp} pro_list={sel_pro} skill_list={sel_skill} per_info={personalInfo}/>
-    }else if(template=='Minimal'){
+    }else if(template==='minimal'){
         return <Minimal edu_list={sel_edu} exp_list={sel_exp} pro_list={sel_pro} skill_list={sel_skill} per_info={personalInfo}/>
-    }else if(template=='Modern'){
+    }else if(template==='modern'){
         return <Modern edu_list={sel_edu} exp_list={sel_exp} pro_list={sel_pro} skill_list={sel_skill} per_info={personalInfo}/>
     }
+    return <Classic edu_list={sel_edu} exp_list={sel_exp} pro_list={sel_pro} skill_list={sel_skill} per_info={personalInfo}/>
 }
 
 export default Preview

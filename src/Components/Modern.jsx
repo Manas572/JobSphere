@@ -1,129 +1,236 @@
-import React from 'react';
-import { useResumeStore } from "../store";
+import {
+  CalendarDays,
+  Code2,
+  ExternalLink,
+  Globe2,
+  Mail,
+  Phone,
+} from 'lucide-react';
+import { useResumeStore } from '../store';
 
-export default function Modern({ edu_list, exp_list, pro_list, skill_list, per_info }) {
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+const formatMonthYear = (value) => {
+  if (!value) return '';
+  const [year, month] = String(value).slice(0, 10).split('-');
+  const monthName = MONTHS[Number(month) - 1];
+  return year && monthName ? `${monthName} ${year}` : String(value);
+};
+
+const getDateRange = (start, end, currentlyWorking = false) => {
+  const from = formatMonthYear(start);
+  const to = currentlyWorking ? 'Present' : formatMonthYear(end);
+  return [from, to].filter(Boolean).join(' – ');
+};
+
+const getDescriptionItems = (description) =>
+  String(description || '')
+    .split(/\n+/)
+    .map((item) => item.replace(/^\s*(?:[-•*]+\s*)/, '').trim())
+    .filter(Boolean);
+
+const getTechStack = (project, skills = []) => {
+  const stack = project.techstack ?? project.tech_stack;
+  const items = Array.isArray(stack) ? stack : stack ? [stack] : [];
+
+  return items
+    .map((item) => {
+      if (typeof item === 'string') return item;
+      if (typeof item === 'number') return skills.find((skill) => skill.id === item)?.name;
+      return item?.name;
+    })
+    .filter(Boolean)
+    .join(' · ');
+};
+
+const SectionTitle = ({ children, accent, light = false }) => (
+  <h2
+    className={`mb-2 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.14em] ${light ? 'text-white' : 'text-slate-900'}`}
+  >
+    <span className="h-4 w-1 rounded-full" style={{ backgroundColor: accent }} aria-hidden="true" />
+    {children}
+  </h2>
+);
+
+const BulletList = ({ items }) => items.length ? (
+  <ul className="mt-1 space-y-1 pl-4 text-[9.5px] leading-[1.35] text-slate-600 marker:text-slate-400">
+    {items.map((item, index) => <li key={`${index}-${item}`}>{item}</li>)}
+  </ul>
+) : null;
+
+const CompactLink = ({ href, label, icon: Icon, accent }) => (
+  <a
+    href={href}
+    target={href.startsWith('http') ? '_blank' : undefined}
+    rel={href.startsWith('http') ? 'noreferrer' : undefined}
+    className="flex min-w-0 items-start gap-2 rounded-lg py-1 text-[9px] text-slate-600 transition-colors hover:text-slate-950 print:text-slate-700"
+  >
+    <Icon size={12} className="mt-px shrink-0" style={{ color: accent }} aria-hidden="true" />
+    <span className="min-w-0 break-all">{label}</span>
+  </a>
+);
+
+export default function Modern({ edu_list = [], exp_list = [], pro_list = [], skill_list = [], per_info, resumeData }) {
   const { accentColor, title, professional_summary } = useResumeStore();
-  const accent = accentColor || "#3B82F6";
+  const displayTitle = per_info?.full_name || resumeData?.title || title;
+  const resumeLabel = per_info?.full_name && resumeData?.title !== per_info.full_name ? resumeData?.title : null;
+  const summary = resumeData?.professional_summary ?? professional_summary;
+  const accent = resumeData?.accent_color || accentColor || '#3B82F6';
+  const email = per_info?.email || per_info?.user?.email;
+
+  const contacts = [
+    per_info?.phone_number && { href: `tel:${per_info.phone_number}`, label: per_info.phone_number, icon: Phone },
+    email && { href: `mailto:${email}`, label: email, icon: Mail },
+    per_info?.linkedin_url && { href: per_info.linkedin_url, label: 'LinkedIn', icon: ExternalLink },
+    per_info?.github_url && { href: per_info.github_url, label: 'GitHub', icon: Code2 },
+    per_info?.portfolio_url && { href: per_info.portfolio_url, label: 'Portfolio', icon: Globe2 },
+    per_info?.codolio_url && { href: per_info.codolio_url, label: 'Codolio', icon: Code2 },
+  ].filter(Boolean);
 
   return (
-    <div className="w-full max-w-[850px] mx-auto bg-white text-gray-800 font-sans min-h-screen shadow-lg print:shadow-none print:min-h-0">
-     <header 
-  className="flex justify-between items-center p-10 text-white print:p-0 print:text-black print:bg-transparent print:border-b-4 print:mb-6" 
-  style={{ backgroundColor: accent, borderBottomColor: accent }}
->
-  <div className="flex-1">
-    <h1 className="text-4xl font-extrabold tracking-tight mb-3">
-      {title || "Untitled Resume"}
-    </h1>
-    <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium opacity-90 print:opacity-100 print:text-gray-700">
-      {per_info?.user?.email && <span>{per_info.user.email}</span>}
-      {per_info?.phone_number && <span>{per_info.phone_number}</span>}
-      {per_info?.linkedin_url && <a href={per_info.linkedin_url} className="hover:underline print:no-underline">LinkedIn</a>}
-      {per_info?.github_url && <a href={per_info.github_url} className="hover:underline print:no-underline">GitHub</a>}
-      {per_info?.portfolio_url && <a href={per_info.portfolio_url} className="hover:underline print:no-underline">Portfolio</a>}
-    </div>
-  </div>
+    <article className="mx-auto min-h-[297mm] w-full max-w-[210mm] overflow-hidden bg-white font-sans text-slate-900 shadow-xl print:min-h-0 print:max-w-none print:shadow-none">
+      <div className="h-1.5 w-full" style={{ backgroundColor: accent }} />
 
-  {per_info?.profile_image && (
-    <img 
-      src={per_info.profile_image} 
-      alt="Profile" 
-      className="w-24 h-24 rounded-full object-cover shrink-0 ml-6 print:border print:border-gray-300"
-      onError={(e) => {
-        e.currentTarget.onerror = null; 
-        e.currentTarget.src = 'image_1f9810.png';
-      }}
-    />
-  )}
-</header>
+      <header className="flex items-center justify-between gap-5 px-[11mm] pb-[7mm] pt-[9mm] print:px-[11mm] print:pb-[6mm] print:pt-[8mm]">
+        <div className="min-w-0">
+          <p className="mb-1 text-[9px] font-semibold uppercase tracking-[0.22em]" style={{ color: accent }}>
+            Resume
+          </p>
+          <h1 className="break-words text-[25pt] font-bold leading-[1.05] tracking-tight text-slate-950">
+            {displayTitle || 'Untitled Resume'}
+          </h1>
+          {resumeLabel && <p className="mt-1.5 text-[11px] font-medium text-slate-500">{resumeLabel}</p>}
+        </div>
+        {per_info?.profile_image && (
+          <img
+            src={per_info.profile_image}
+            alt="Profile"
+            className="h-[20mm] w-[20mm] shrink-0 rounded-2xl object-cover ring-2 ring-white shadow-md print:shadow-none"
+          />
+        )}
+      </header>
 
-      <div className="p-10 pt-6 print:p-0 space-y-7 print:space-y-5">
-        {professional_summary && (
-          <section>
-            <h2 className="text-xl font-bold mb-2 print:mb-1" style={{ color: accent }}>Summary</h2>
-            <p className="text-sm leading-relaxed text-gray-700 print:text-black whitespace-pre-line">
-              {professional_summary}
-            </p>
-          </section>
-        )}
+      <div className="grid grid-cols-1 md:grid-cols-[32fr_68fr] print:grid-cols-[32fr_68fr]">
+        <aside
+          className="px-[8mm] py-[7mm] print:px-[8mm] print:py-[7mm]"
+          style={{ backgroundColor: '#F3F6FA', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact' }}
+        >
+          {contacts.length > 0 && (
+            <section className="mb-5">
+              <SectionTitle accent={accent}>Contact</SectionTitle>
+              <div className="space-y-0.5">
+                {contacts.map((contact) => (
+                  <CompactLink key={`${contact.href}-${contact.label}`} {...contact} accent={accent} />
+                ))}
+              </div>
+            </section>
+          )}
 
-        {edu_list?.length > 0 && (
-          <section>
-            <h2 className="text-xl font-bold mb-3 print:mb-2" style={{ color: accent }}>Education</h2>
-            <div className="space-y-4 print:space-y-3">
-              {edu_list.map((edu, idx) => (
-                <div key={edu.id || idx} className="text-sm flex justify-between items-baseline">
-                  <div>
-                    <h3 className="font-semibold text-gray-900 print:text-black">{edu.degree}</h3>
-                    <div className="text-gray-700">{edu.institute}</div>
-                  </div>
-                  <div className="text-gray-600 font-medium text-right print:text-gray-800">{edu.cgpa}</div>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
+          {edu_list.length > 0 && (
+            <section className="mb-5">
+              <SectionTitle accent={accent}>Education</SectionTitle>
+              <div className="space-y-3">
+                {edu_list.map((education, index) => (
+                  <article key={education.id || index} className="break-inside-avoid">
+                    <h3 className="text-[10px] font-bold leading-snug text-slate-900">{education.degree}</h3>
+                    <p className="mt-0.5 text-[9px] font-medium text-slate-600">{education.institute}</p>
+                    {education.field_of_study && <p className="text-[8.5px] text-slate-500">{education.field_of_study}</p>}
+                    <div className="mt-1 flex flex-wrap items-center justify-between gap-1 text-[8px] text-slate-500">
+                      {(education.start_date || education.end_date) && (
+                        <span className="inline-flex items-center gap-1"><CalendarDays size={9} aria-hidden="true" />{getDateRange(education.start_date, education.end_date)}</span>
+                      )}
+                      {education.cgpa != null && <span className="font-semibold">CGPA {education.cgpa}</span>}
+                    </div>
+                    {education.description && <p className="mt-1 whitespace-pre-line text-[8.5px] leading-relaxed text-slate-600">{education.description}</p>}
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
 
-        {exp_list?.length > 0 && (
-          <section>
-            <h2 className="text-xl font-bold mb-3 print:mb-2" style={{ color: accent }}>Experience</h2>
-            <div className="space-y-5 print:space-y-4">
-              {exp_list.map((exp, idx) => (
-                <div key={exp.id || idx} className="text-sm">
-                  <div className="flex justify-between items-baseline mb-1">
-                    <h3 className="font-bold text-base text-gray-900 print:text-black">
-                      {exp.designation} <span className="font-normal text-gray-600">at {exp.company}</span>
-                    </h3>
-                    <span className="text-gray-500 font-medium whitespace-nowrap ml-2 print:text-gray-700">
-                      {exp.start_date} - {exp.end_date}
-                    </span>
-                  </div>
-                  <p className="text-gray-700 leading-relaxed whitespace-pre-line print:text-black">
-                    {exp.description}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
+          {skill_list.length > 0 && (
+            <section>
+              <SectionTitle accent={accent}>Skills</SectionTitle>
+              <div className="flex flex-wrap gap-1.5">
+                {skill_list.map((skill, index) => (
+                  <span
+                    key={skill.id || index}
+                    className="rounded-full border border-slate-200 bg-white px-2 py-1 text-[8.5px] font-medium text-slate-700 print:border-slate-300"
+                  >
+                    {skill.name || skill}
+                  </span>
+                ))}
+              </div>
+            </section>
+          )}
+        </aside>
 
-        {pro_list?.length > 0 && (
-          <section>
-            <h2 className="text-xl font-bold mb-3 print:mb-2" style={{ color: accent }}>Projects</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 print:grid-cols-2 print:gap-4">
-              {pro_list.map((proj, idx) => (
-                <div key={proj.id || idx} className="text-sm border-l-4 pl-3" style={{ borderColor: accent }}>
-                  <h3 className="font-bold text-gray-900 print:text-black">{proj.name || "Project"}</h3>
-                  <p className="text-gray-700 mt-1 mb-1 leading-relaxed print:text-black whitespace-pre-line">
-                    {proj.description}
-                  </p>
-                  {proj.techstack && <p className="text-xs text-gray-600 italic font-medium print:text-gray-800">{proj.techstack}</p>}
-                  <div className="flex gap-3 text-xs font-semibold mt-2 print:hidden">
-                    {proj.github_link && <a href={proj.github_link} style={{ color: accent }} className="hover:opacity-80">GitHub</a>}
-                    {proj.deployed_link && <a href={proj.deployed_link} style={{ color: accent }} className="hover:opacity-80">Live</a>}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-        
-        {skill_list?.length > 0 && (
-          <section>
-            <h2 className="text-xl font-bold mb-3 print:mb-2" style={{ color: accent }}>Skills</h2>
-            <div className="flex flex-wrap gap-2">
-              {skill_list.map((skill, idx) => (
-                <span 
-                  key={skill.id || idx} 
-                  className="px-3 py-1 text-xs font-semibold bg-gray-100 text-gray-800 rounded-md print:border print:border-gray-300 print:bg-transparent"
-                >
-                  {skill.name || skill}
-                </span>
-              ))}
-            </div>
-          </section>
-        )}
+        <main className="min-w-0 px-[9mm] py-[7mm] print:px-[9mm] print:py-[7mm]">
+          {summary && (
+            <section className="mb-5 break-inside-avoid">
+              <SectionTitle accent={accent}>Summary</SectionTitle>
+              <p className="whitespace-pre-line text-[9.5px] leading-[1.5] text-slate-600">{summary}</p>
+            </section>
+          )}
+
+          {exp_list.length > 0 && (
+            <section className="mb-5">
+              <SectionTitle accent={accent}>Experience</SectionTitle>
+              <div className="relative ml-1 space-y-4 border-l border-slate-200 pl-4">
+                {exp_list.map((experience, index) => (
+                  <article key={experience.id || index} className="relative break-inside-avoid">
+                    <span className="absolute -left-[21px] top-1 h-2.5 w-2.5 rounded-full border-2 border-white" style={{ backgroundColor: accent }} aria-hidden="true" />
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+                      <h3 className="text-[10.5px] font-bold text-slate-900">{experience.designation}</h3>
+                      <span className="inline-flex items-center gap-1 text-[8.5px] font-medium text-slate-500">
+                        {(experience.start_date || experience.end_date || experience.currently_working) && <CalendarDays size={9} aria-hidden="true" />}
+                        {getDateRange(experience.start_date, experience.end_date, experience.currently_working)}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 text-[9px] font-semibold" style={{ color: accent }}>
+                      {experience.company}
+                      {experience.location && <span className="font-normal text-slate-500"> · {experience.location}</span>}
+                    </p>
+                    <BulletList items={getDescriptionItems(experience.description)} />
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {pro_list.length > 0 && (
+            <section>
+              <SectionTitle accent={accent}>Selected Projects</SectionTitle>
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 print:grid-cols-2">
+                {pro_list.map((project, index) => {
+                  const techStack = getTechStack(project, skill_list);
+                  const links = [
+                    project.github_link && { href: project.github_link, label: 'GitHub', icon: Code2 },
+                    project.deployed_link && { href: project.deployed_link, label: 'Live', icon: ExternalLink },
+                  ].filter(Boolean);
+
+                  return (
+                    <article key={project.id || index} className="break-inside-avoid rounded-xl border border-slate-200 p-3 print:rounded-lg print:p-2.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <h3 className="text-[9.5px] font-bold leading-snug text-slate-900">{project.name || 'Project'}</h3>
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          {links.map(({ href, label, icon: Icon }) => (
+                            <a key={label} href={href} target="_blank" rel="noreferrer" aria-label={`${label}: ${project.name}`} className="text-slate-500 hover:text-slate-900 print:text-slate-700">
+                              <Icon size={12} aria-hidden="true" />
+                            </a>
+                          ))}
+                        </div>
+                      </div>
+                      {techStack && <p className="mt-1 text-[8px] font-medium" style={{ color: accent }}>{techStack}</p>}
+                      <BulletList items={getDescriptionItems(project.description)} />
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+        </main>
       </div>
-    </div>
+    </article>
   );
 }
