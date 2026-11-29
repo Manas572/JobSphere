@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Wrongs from './Wrongs';
 import BackendApi from '../AxiInt';
 import { useAuthStore } from '../store';
@@ -50,6 +50,7 @@ export default function RegisterForm() {
     const [company_website, setcompany_website] = useState("");
     const [isSubmitting, setIsSubmitting] = useState(false);
     const setAuth = useAuthStore((state) => state.setAuth);
+    const routeLocation = useLocation();
     const navigate = useNavigate();
 
     async function handleSubmit(e) {
@@ -77,7 +78,12 @@ export default function RegisterForm() {
 
             const loginResponse = await BackendApi.post("/api/token/", { email, password });
             setAuth(loginResponse.data.user);
-            navigate(loginResponse.data.user?.role === 'RECRUITER' ? '/recruiter' : '/');
+            const from = routeLocation.state?.from;
+            const requestedPath = from?.pathname?.startsWith('/') && !from.pathname.startsWith('//')
+                ? `${from.pathname}${from.search || ''}${from.hash || ''}`
+                : null;
+            const defaultPath = loginResponse.data.user?.role === 'RECRUITER' ? '/recruiter' : '/';
+            navigate(requestedPath || defaultPath, { replace: true });
             
         } catch(error) {
             setError(getErrorMessage(error, accountCreated));

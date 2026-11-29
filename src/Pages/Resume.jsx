@@ -6,6 +6,7 @@ import Galaxy from '../Components/Galaxy'
 import { useResumeList } from '../Queries/Resume'
 import { Link } from 'react-router-dom'
 import { ExternalLink } from 'lucide-react'
+import Footer from '@/Components/Footer'
 
 const Resume = () => {
   const { data: resumes = [], isPending, isError, error } = useResumeList()
@@ -68,6 +69,7 @@ const Resume = () => {
           )}
         </section>
         <Resbelow />
+        <Footer />
       </div>
     </main>
   )

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Wrongs from './Wrongs';
 import { useAuthStore } from '../store';
 import BackendApi from '../AxiInt';
@@ -9,6 +9,7 @@ export default function LoginForm() {
     const [password, setPassword] = useState("");
     const [err, setError] = useState("");
     const setAuth = useAuthStore((state) => state.setAuth);
+    const location = useLocation();
     const navigate=useNavigate();
     async function handlesubmit(e){
         e.preventDefault();
@@ -20,8 +21,12 @@ export default function LoginForm() {
             })
 
             setAuth(response.data.user);
-
-           navigate(response.data.user?.role === 'RECRUITER' ? '/recruiter' : '/')
+            const from = location.state?.from;
+            const requestedPath = from?.pathname?.startsWith('/') && !from.pathname.startsWith('//')
+                ? `${from.pathname}${from.search || ''}${from.hash || ''}`
+                : null;
+            const defaultPath = response.data.user?.role === 'RECRUITER' ? '/recruiter' : '/';
+            navigate(requestedPath || defaultPath, { replace: true });
         }catch(error){
             setError(error.response?.data?.detail || "Login failed");
         }
