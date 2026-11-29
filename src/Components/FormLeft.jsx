@@ -12,28 +12,28 @@ const WizardLayout = ({ step, title, description, children }) => {
                 `}
             </style>
 
-            <section className="bg-black px-4 py-24 min-h-screen flex items-center">
-                <div className="w-full mx-auto flex flex-col lg:flex-row max-lg:items-center justify-center gap-12 lg:gap-16">
+            <section className="flex min-h-screen items-center bg-[#0b1118] px-4 py-16 text-[#f2f6f8] sm:px-6 sm:py-20">
+                <div className="mx-auto flex w-full max-w-7xl flex-col justify-center gap-10 max-lg:items-center lg:flex-row lg:gap-16">
                     
                     {/* Common Left Side - Context */}
-                    <div className="flex flex-col mt-10 max-w-sm">
-                        <p className="text-sm max-lg:text-center font-medium text-green-600 uppercase mb-2">
+                    <div className="mt-0 flex max-w-sm flex-col lg:shrink-0">
+                        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#8db6a5] max-lg:text-center">
                             Step {step} of 4
                         </p>
-                        <h1 className="text-5xl/14 max-lg:text-center font-bold text-white mb-4">
+                        <h1 className="mb-4 text-4xl font-semibold leading-tight tracking-tight text-white sm:text-5xl max-lg:text-center">
                             {title}
                         </h1>
-                        <p className="text-base/5.5 text-zinc-500 max-lg:text-center">
+                        <p className="text-sm leading-6 text-[#91a1b1] max-lg:text-center sm:text-base">
                             {description}
                         </p>
                         
                         {/* Dynamic Progress Indicators */}
-                        <div className="flex items-center max-lg:justify-center gap-3 mt-8">
+                        <div className="mt-7 flex items-center gap-2.5 max-lg:justify-center">
                             {[1, 2, 3, 4].map((indicator) => (
                                 <div 
                                     key={indicator} 
-                                    className={`h-2 w-8 rounded-full transition-colors duration-300 ${
-                                        step >= indicator ? 'bg-green-600' : 'bg-neutral-800'
+                                    className={`h-1.5 w-8 rounded-full transition-colors duration-300 ${
+                                        step >= indicator ? 'bg-[#cfeae0]' : 'bg-[#344456]'
                                     }`}
                                 ></div>
                             ))}
@@ -41,7 +41,7 @@ const WizardLayout = ({ step, title, description, children }) => {
                     </div>
 
                     {/* Right Side - Dynamic Form Passed as Children */}
-                    <div className="w-full max-w-2xl border border-neutral-800 rounded-2xl p-8 bg-black">
+                    <div className="w-full max-w-2xl rounded-2xl border border-[#263748] bg-[#111a27] p-5 shadow-2xl shadow-black/20 sm:p-7 lg:p-8">
                         {children}
                     </div>
                     

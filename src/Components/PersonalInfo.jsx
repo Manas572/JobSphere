@@ -4,7 +4,7 @@ import { useUpdatePersonalInfo } from '../Queries/UpdProfile';
 import { useSkillinfo } from '../Queries/Skillfetch'; 
 import Skilldropdown from './Skilldropdown';
 
-const inputClass = "bg-neutral-950 border border-neutral-800 rounded-lg px-4 py-3 text-sm text-white placeholder-zinc-600 outline-none focus:border-neutral-600 transition-colors w-full";
+const inputClass = 'w-full rounded-lg border border-[#344456] bg-[#0b1118] px-3.5 py-3 text-sm text-[#f2f6f8] placeholder:text-[#718096] outline-none transition focus:border-[#8db6a5] focus:ring-2 focus:ring-[#8db6a5]/20';
 
 const fields = [
     { name: 'phone_number', label: 'Phone Number', type: 'text', placeholder: '+91 9876543210' },
@@ -58,36 +58,36 @@ const PersonalInfoForm = ({ initialData, onNext }) => {
     };
 
     return (
-        <WizardLayout step={1} title="Personal Profile." description="Let's start with the basics. Add your contact details, resume, and web profiles to establish your core identity.">
-            <h2 className="text-xl font-medium text-white mb-6">Basic Information</h2>
+        <WizardLayout step={1} title="Personal profile" description="Add your contact details, resume, and profile links.">
+            <h2 className="mb-6 border-b border-[#263748] pb-4 text-lg font-semibold text-white">Basic information</h2>
             
             <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     {fields.map(({ name, label, type, placeholder }) => (
-                        <div key={name} className={`flex flex-col gap-2.5 ${name === 'codolio_url' ? 'sm:col-span-2' : ''}`}>
-                            <label className="text-xs text-zinc-400">{label}</label>
-                            <input type={type} name={name} value={formData[name] || ''} onChange={handleInputChange} placeholder={placeholder} className={inputClass} />
+                        <div key={name} className={`flex flex-col gap-2 ${name === 'codolio_url' ? 'sm:col-span-2' : ''}`}>
+                            <label htmlFor={name} className="text-[13px] font-medium text-[#d5dfe7]">{label}</label>
+                            <input id={name} type={type} name={name} value={formData[name] || ''} onChange={handleInputChange} placeholder={placeholder} className={inputClass} />
                         </div>
                     ))}
                 </div>
 
-                <div className="flex flex-col gap-2.5">
-                    <label className="text-xs text-zinc-400">Skills</label>
+                <div className="flex flex-col gap-2">
+                    <label className="text-[13px] font-medium text-[#d5dfe7]">Skills</label>
                     
-                    <Skilldropdown onSelect={handleAddSkill} />
+                    <Skilldropdown variant="dark" onSelect={handleAddSkill} />
                     
                     {skills.length > 0 && (
-                        <div className="flex flex-wrap gap-2 bg-neutral-950 border border-neutral-800 rounded-lg p-2 min-h-[46px]">
+                        <div className="flex min-h-12 flex-wrap gap-2 rounded-lg border border-[#263748] bg-[#0b1118]/65 p-3">
                             {skills.map(skill => {
                                 const skillId = skill.id || skill;
                                 const matchedSkill = (availableSkills || []).find(s => s.id === skillId);
                                 const displayName = matchedSkill ? matchedSkill.name : (skill.name || skill);
 
                                 return (
-                                    <span key={skillId} className="flex items-center gap-1.5 bg-neutral-900 border border-neutral-800 text-zinc-300 text-xs px-2.5 py-1 rounded-md">
+                                    <span key={skillId} className="inline-flex items-center gap-2 rounded-md border border-[#405367] bg-[#182535] px-2.5 py-1.5 text-xs font-medium text-[#d5dfe7]">
                                         {displayName}
-                                        <button type="button" onClick={() => removeSkill(skillId)} className="text-zinc-500 hover:text-red-400 transition-colors cursor-pointer">
-                                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6L18 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                                        <button type="button" aria-label={`Remove ${displayName}`} onClick={() => removeSkill(skillId)} className="rounded p-0.5 text-[#91a1b1] transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8db6a5]">
+                                            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6L18 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
                                         </button>
                                     </span>
                                 )
@@ -96,8 +96,8 @@ const PersonalInfoForm = ({ initialData, onNext }) => {
                     )}
                 </div>
 
-                <div className="flex justify-end mt-4">
-                    <button type="submit" className="bg-green-600 hover:bg-green-700 text-white font-medium text-sm px-8 py-3 rounded-lg transition-colors cursor-pointer w-full sm:w-auto">
+                <div className="mt-4 flex justify-end">
+                    <button type="submit" className="w-full cursor-pointer rounded-lg bg-[#cfeae0] px-5 py-3 text-sm font-semibold text-[#131b2b] transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#cfeae0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111a27] sm:w-auto">
                         Save & Continue
                     </button>
                 </div>

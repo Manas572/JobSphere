@@ -6,6 +6,7 @@ import AppLoading from '../Components/AppLoading';
 import { usePersonalInfo } from '../Queries/Personalinfofetch';
 import ProjectForm from '../Components/Project';
 import { useLocation } from 'react-router-dom';
+import NavbarComp from '@/Components/NavbarComp';
 
 const Myprofile = () => {
     const { data: personalInfo, isLoading } = usePersonalInfo();
@@ -22,12 +23,15 @@ const Myprofile = () => {
     if (isLoading) return <AppLoading />;
     const backProps = { onBack: () => setStep(step - 1) };
     return (
-        <div className="min-h-screen bg-black">
+        <>
+        <NavbarComp />
+        <div className="min-h-screen bg-[#0b1118]">
             {step === 1 && <PersonalInfoForm initialData={personalInfo} onNext={v => handleNext('personalInfo', v)} />}
             {step === 2 && <EducationForm onNext={v => handleNext('educations', v)} {...backProps} />}
             {step === 3 && <ExperienceForm onNext={v => handleNext('experiences', v)} {...backProps} />}
             {step === 4 && <ProjectForm onNext={v => handleNext('projects', v)} {...backProps} />}
         </div>
+        </>
     );
 };
 

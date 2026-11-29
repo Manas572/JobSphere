@@ -2,14 +2,14 @@ import React from "react";
 
 const AppLoading = () => {
   return (
-    <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center p-6">
+    <div className="flex min-h-screen items-center justify-center bg-[#0b1118] p-6">
       <div
         role="status"
-        className="w-full max-w-4xl space-y-8 animate-pulse md:flex md:items-center md:space-y-0 md:space-x-8"
+        className="w-full max-w-4xl animate-pulse space-y-8 md:flex md:items-center md:space-x-8 md:space-y-0"
       >
-        <div className="flex items-center justify-center w-full h-48 bg-gray-800 rounded-lg sm:w-96">
+        <div className="flex h-48 w-full items-center justify-center rounded-lg border border-[#263748] bg-[#111a27] sm:w-96">
           <svg
-            className="w-11 h-11 text-gray-600"
+            className="h-11 w-11 text-[#405367]"
             aria-hidden="true"
             xmlns="http://www.w3.org/2000/svg"
             width="24"
@@ -28,12 +28,12 @@ const AppLoading = () => {
         </div>
 
         <div className="w-full">
-          <div className="h-2.5 bg-gray-800 rounded-full w-48 mb-4"></div>
-          <div className="h-2 bg-gray-800 rounded-full max-w-[480px] mb-2.5"></div>
-          <div className="h-2 bg-gray-800 rounded-full mb-2.5"></div>
-          <div className="h-2 bg-gray-800 rounded-full max-w-[440px] mb-2.5"></div>
-          <div className="h-2 bg-gray-800 rounded-full max-w-[460px] mb-2.5"></div>
-          <div className="h-2 bg-gray-800 rounded-full max-w-[360px]"></div>
+          <div className="mb-4 h-2.5 w-48 rounded-full bg-[#182535]"></div>
+          <div className="mb-2.5 h-2 max-w-[480px] rounded-full bg-[#182535]"></div>
+          <div className="mb-2.5 h-2 rounded-full bg-[#182535]"></div>
+          <div className="mb-2.5 h-2 max-w-[440px] rounded-full bg-[#182535]"></div>
+          <div className="mb-2.5 h-2 max-w-[460px] rounded-full bg-[#182535]"></div>
+          <div className="h-2 max-w-[360px] rounded-full bg-[#182535]"></div>
         </div>
 
         <span className="sr-only">Loading...</span>
