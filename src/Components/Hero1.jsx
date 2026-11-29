@@ -3,6 +3,31 @@ import LightRays from "./LightRays";
 export default function Head() {
   return (
     <section className="relative bg-[#0a0a10] overflow-hidden flex items-center min-h-[90vh]">
+      {/* Blue Lock artwork — blended into #0a0a10 directly beneath LightRays */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none select-none hidden lg:flex items-end justify-center absolute inset-y-0 right-0 w-[52%] mix-blend-screen"
+        style={{
+          maskImage:
+            "radial-gradient(ellipse 75% 80% at 54% 58%, black 42%, transparent 100%)",
+          WebkitMaskImage:
+            "radial-gradient(ellipse 75% 80% at 54% 58%, black 42%, transparent 100%)",
+        }}
+      >
+        <img
+          src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTfqL7mIMogLEaQaxZhXSJyzNY2jM_8pAiB1upyUvMoZDTufaramMPTtMqm&s=10"
+          alt=""
+          className="h-[88%] w-auto object-contain object-bottom opacity-75 contrast-[1.1] saturate-[0.85]"
+        />
+      </div>
+
+      {/* Faint cobalt ambient glow so Blue Lock's blue ties into #2F4A63 / #0a0a10 */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none hidden lg:block absolute bottom-[-8%] right-[10%] w-[420px] h-[420px] rounded-full bg-[#1e40af]/15 blur-[120px]"
+      />
+
+      {/* LightRays — untouched, sits over the artwork */}
       <div className="absolute top-0 right-0 w-full lg:w-3/5 h-full pointer-events-none">
         <LightRays
           raysOrigin="top-center"
@@ -13,7 +38,8 @@ export default function Head() {
         />
       </div>
 
-      <div className="relative w-full max-w-6xl mx-auto px-6 pt-24 pb-28">
+      {/* Left content — untouched (z-10 keeps it cleanly above the backdrop) */}
+      <div className="relative z-10 w-full max-w-6xl mx-auto px-6 pt-24 pb-28">
         <div className="max-w-xl">
           <p className="font-mono text-xs tracking-[0.2em] uppercase text-[#5B91A3] mb-6 flex items-center gap-3">
             <span className="w-6 h-px bg-[#2F4A63]" />

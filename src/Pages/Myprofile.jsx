@@ -10,8 +10,8 @@ import NavbarComp from '@/Components/NavbarComp';
 
 const Myprofile = () => {
     const { data: personalInfo, isLoading } = usePersonalInfo();
-    const loc=useLocation()
-    const [step, setStep] = useState(loc.state?.step||1);
+    const { state: navigationState } = useLocation();
+    const [step, setStep] = useState(() => navigationState?.step ?? 1);
     const [data, setData] = useState({
         personalInfo: null, educations: [], experiences: [], projects: []
     });

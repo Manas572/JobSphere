@@ -11,6 +11,7 @@ const EducationUpdateForm = () => {
     const [form, setForm] = useState(state);
     const [error, setError] = useState('');
     const updateEdu = useEduUpdate();
+    const returnToProfile = () => navigate('/profile', { state: { step: 2 } });
 
     if (!form) {
         return (
@@ -18,7 +19,7 @@ const EducationUpdateForm = () => {
                 <div className="w-full max-w-md rounded-2xl border border-[#263748] bg-[#111a27] p-6 text-center shadow-xl shadow-black/20">
                     <h1 className="text-lg font-semibold">Education details unavailable</h1>
                     <p className="mt-2 text-sm text-[#91a1b1]">Return to your profile and open the entry again.</p>
-                    <button type="button" onClick={() => navigate(-1)} className="mt-5 rounded-lg border border-[#405367] px-4 py-2 text-sm font-medium text-[#d5dfe7] transition hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8db6a5]">
+                    <button type="button" onClick={returnToProfile} className="mt-5 rounded-lg border border-[#405367] px-4 py-2 text-sm font-medium text-[#d5dfe7] transition hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8db6a5]">
                         Back to profile
                     </button>
                 </div>
@@ -43,7 +44,7 @@ const EducationUpdateForm = () => {
         const err = validate(form);
         if (err) return setError(err);
         updateEdu.mutate({ id: form.id, formData: form }, {
-            onSuccess: () => navigate('/profile', { state: { step: 2 } }),
+            onSuccess: returnToProfile,
             onError: () => setError('Failed to update education.'),
         });
     };
@@ -117,7 +118,7 @@ const EducationUpdateForm = () => {
                     <footer className="flex flex-col-reverse gap-3 border-t border-[#263748] pt-5 sm:flex-row sm:items-center sm:justify-between">
                         <p className="hidden text-xs text-[#8292a2] sm:block">Changes will appear on your profile.</p>
                         <div className="flex items-center justify-end gap-3">
-                            <button type="button" onClick={() => navigate(-1)} className="rounded-lg px-4 py-2.5 text-sm font-medium text-[#a8b5c1] transition hover:bg-white/5 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8db6a5]">Cancel</button>
+                            <button type="button" onClick={returnToProfile} className="rounded-lg px-4 py-2.5 text-sm font-medium text-[#a8b5c1] transition hover:bg-white/5 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8db6a5]">Cancel</button>
                             <button type="submit" disabled={updateEdu.isPending} className="rounded-lg bg-[#cfeae0] px-5 py-2.5 text-sm font-semibold text-[#131b2b] transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#cfeae0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111a27] disabled:cursor-wait disabled:opacity-60">
                                 {updateEdu.isPending ? 'Saving…' : 'Save education'}
                             </button>

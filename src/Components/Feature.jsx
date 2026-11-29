@@ -1,247 +1,225 @@
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import Galaxy from "./Galaxy";
-import OptionWheel from "./OptionWheel";
+import { useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
+import Galaxy from './Galaxy';
+import OptionWheel from './OptionWheel';
+import Folder from '../components/Folder';
 
 const FEATURES = [
   {
-    index: "01",
-    tag: "Resume Builder",
-    title: "Resumes that beat the ATS",
+    index: '01',
+    tag: 'Resume Builder',
+    title: 'A resume that reads clearly and gets noticed.',
     description:
-      "Craft a logic-driven, ATS-friendly resume with live preview and multiple templates. Auto-saved as you type, deployable in one click.",
-    points: [
-      "ATS-optimized templates",
-      "Live preview while editing",
-      "One-click deployed link",
+      'Build a focused resume from your experience, projects, education, and skills. Preview each change and choose how you share the finished version.',
+    points: ['Flexible resume templates', 'Live editing preview', 'Private drafts and public links'],
+    href: '/resume',
+    cta: 'Open resume builder',
+    files: [
+      { label: '01 / PROFILE', title: 'Your story', detail: 'Summary and contact details', color: '#d8eee5' },
+      { label: '02 / EXPERIENCE', title: 'Work history', detail: 'Roles, outcomes, and dates', color: '#dae9f3' },
+      { label: '03 / PROJECTS', title: 'Selected work', detail: 'Projects and technical skills', color: '#efe4ca' },
     ],
-    href: "/resume",
-    cta: "Open Builder",
-    preview: (
-      <div className="space-y-4">
-        <div className="flex items-center justify-between border-b border-[#2F4A63]/50 pb-3">
-          <span className="font-mono text-xs text-[#CFEAE0]">resume_v3.pdf</span>
-          <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-[#2F4A63]/50 text-[#CFEAE0]">
-            ATS 94/100
-          </span>
-        </div>
-        <div className="space-y-2.5">
-          {[
-            ["Keyword Density", "96%", "w-[96%]"],
-            ["Section Structure", "100%", "w-full"],
-            ["Impact Metrics", "88%", "w-[88%]"],
-          ].map(([label, score, width]) => (
-            <div key={label}>
-              <div className="flex justify-between font-mono text-[11px] mb-1">
-                <span className="text-[#8FA8B8]">{label}</span>
-                <span className="text-[#CFEAE0]">{score}</span>
-              </div>
-              <div className="h-1.5 w-full bg-[#0a0a10] rounded-sm overflow-hidden">
-                <div className={`h-full ${width} bg-[#5B91A3]`} />
-              </div>
-            </div>
-          ))}
-        </div>
-        <div className="pt-2 flex items-center justify-between font-mono text-[11px] text-[#5B91A3]">
-          <span>Auto-saved · 2s ago</span>
-          <span className="text-[#CFEAE0]">/r/manas-dev ↗</span>
-        </div>
-      </div>
-    ),
   },
   {
-    index: "02",
-    tag: "AI Interviews",
-    title: "Mock interviews that fight back",
+    index: '02',
+    tag: 'AI Interviews',
+    title: 'Practice with questions that respond to you.',
     description:
-      "Three locked rounds — conceptual, hands-on coding verified against your real Codeforces handle, and a project deep-dive. Difficulty escalates with your answers.",
-    points: [
-      "Adaptive questioning engine",
-      "Codeforces-verified coding round",
-      "3-round locked flow",
+      'Work through structured interview rounds that cover concepts, coding, and your projects. Review your progress as you move through the session.',
+    points: ['Round-based practice', 'Coding round with Codeforces context', 'Project-focused follow-ups'],
+    href: '/interview',
+    cta: 'Start an interview',
+    files: [
+      { label: 'ROUND 01 / CONCEPTS', title: 'Core ideas', detail: 'Explain your reasoning', color: '#d8eee5' },
+      { label: 'ROUND 02 / CODING', title: 'Problem solving', detail: 'Work through a challenge', color: '#dae9f3' },
+      { label: 'ROUND 03 / PROJECT', title: 'Deep dive', detail: 'Discuss choices and trade-offs', color: '#efe4ca' },
     ],
-    href: "/interview",
-    cta: "Start Session",
-    preview: (
-      <div className="space-y-3">
-        <div className="flex items-center justify-between border-b border-[#2F4A63]/50 pb-3">
-          <span className="font-mono text-xs text-[#CFEAE0]">interview / pipeline</span>
-          <span className="font-mono text-[11px] text-[#5B91A3]">Adaptive · ON</span>
-        </div>
-        {[
-          { step: "R1", name: "Conceptual Core", status: "Passed · 0.91", active: false },
-          { step: "R2", name: "Codeforces Verified", status: "In Progress", active: true },
-          { step: "R3", name: "Project Deep-Dive", status: "Locked", active: false },
-        ].map((round) => (
-          <div
-            key={round.step}
-            className={`flex items-center justify-between px-3 py-2.5 rounded-md border font-mono text-xs ${
-              round.active
-                ? "bg-[#2F4A63]/35 border-[#5B91A3]/70 text-[#CFEAE0]"
-                : "bg-[#0a0a10]/60 border-[#2F4A63]/40 text-[#8FA8B8]"
-            }`}
-          >
-            <div className="flex items-center gap-2.5">
-              <span className="text-[#5B91A3]">{round.step}</span>
-              <span>{round.name}</span>
-            </div>
-            <span className="text-[11px]">{round.status}</span>
-          </div>
-        ))}
-        <div className="pt-1 flex justify-between font-mono text-[11px] text-[#5B91A3]">
-          <span>Difficulty State</span>
-          <span className="text-[#CFEAE0]">Medium → Hard</span>
-        </div>
-      </div>
-    ),
   },
   {
-    index: "03",
-    tag: "Job Discovery",
-    title: "Matched to roles that fit",
+    index: '03',
+    tag: 'Job Discovery',
+    title: 'Find roles that fit what you bring.',
     description:
-      "Your resume and interview performance feed a matching engine that surfaces top-tier opportunities — not a firehose of irrelevant listings.",
-    points: [
-      "Skill-based matching",
-      "Recruiter-visible profile",
-      "Top-tier opportunities only",
+      'Explore opportunities with the details that matter close at hand, then follow the application process from your JobSphere account.',
+    points: ['Searchable job listings', 'Role and skill details', 'Applications in one place'],
+    href: '/jobs',
+    cta: 'Browse open roles',
+    files: [
+      { label: 'ROLE / ENGINEERING', title: 'Backend engineer', detail: 'Python · Django · PostgreSQL', color: '#d8eee5' },
+      { label: 'ROLE / PRODUCT', title: 'Full-stack developer', detail: 'React · APIs · TypeScript', color: '#dae9f3' },
+      { label: 'APPLICATION', title: 'Your next step', detail: 'Review role details and apply', color: '#efe4ca' },
     ],
-    href: "/jobs",
-    cta: "Browse Roles",
-    preview: (
-      <div className="space-y-3">
-        <div className="flex items-center justify-between border-b border-[#2F4A63]/50 pb-3">
-          <span className="font-mono text-xs text-[#CFEAE0]">feed / high-signal</span>
-          <span className="font-mono text-[11px] text-[#5B91A3]">3 new matches</span>
-        </div>
-        {[
-          { role: "Backend Engineer", stack: "Python · Django · Postgres", fit: "96% fit" },
-          { role: "Full-Stack SWE", stack: "React · FastAPI · Docker", fit: "92% fit" },
-          { role: "ML Systems Intern", stack: "PyTorch · NLP · APIs", fit: "89% fit" },
-        ].map((job) => (
-          <div
-            key={job.role}
-            className="flex items-center justify-between px-3 py-2.5 rounded-md bg-[#0a0a10]/60 border border-[#2F4A63]/40"
-          >
-            <div>
-              <p className="text-xs font-medium text-[#F2F6F8]">{job.role}</p>
-              <p className="font-mono text-[11px] text-[#5B91A3] mt-0.5">{job.stack}</p>
-            </div>
-            <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-[#2F4A63]/45 text-[#CFEAE0]">
-              {job.fit}
-            </span>
-          </div>
-        ))}
-      </div>
-    ),
   },
 ];
 
-export default function Features() {
+function FeatureFile({ file }) {
+  return (
+    <article className="flex h-full flex-col justify-between bg-[#f2f0e8] p-3.5 text-[#18222b]">
+      <div className="flex items-start justify-between gap-2">
+        <span className="rounded-sm px-1.5 py-1 font-mono text-[7px] font-semibold tracking-wide text-[#293943]" style={{ backgroundColor: file.color }}>
+          {file.label}
+        </span>
+        <span aria-hidden="true" className="mt-1 size-1.5 rounded-full bg-[#78958a]" />
+      </div>
+      <div>
+        <h4 className="text-[14px] font-semibold leading-tight tracking-tight">{file.title}</h4>
+        <p className="mt-1.5 text-[9px] leading-snug text-[#66716f]">{file.detail}</p>
+      </div>
+      <div className="space-y-1.5" aria-hidden="true">
+        <div className="h-px w-full bg-[#c9cbc2]" />
+        <div className="h-px w-4/5 bg-[#d4d5ce]" />
+        <div className="h-px w-3/5 bg-[#d4d5ce]" />
+      </div>
+    </article>
+  );
+}
+
+export default function Feature() {
   const [active, setActive] = useState(0);
-  const f = FEATURES[active];
+  const [selectedFile, setSelectedFile] = useState(0);
+  const feature = FEATURES[active];
+  const activeFile = feature.files[selectedFile] || feature.files[0];
+
+  const handleFeatureChange = (index) => {
+    setActive(index);
+    setSelectedFile(0);
+  };
 
   return (
-    <section className="relative bg-[#0a0a10] border-t border-[#2F4A63]/30 py-24 px-6 overflow-hidden">
+    <section className="relative isolate overflow-hidden border-t border-[#2F4A63]/30 bg-[#0a0a10] px-6 py-20 sm:py-24">
       <Galaxy
-        className="absolute inset-0 w-full h-full pointer-events-none opacity-35"
+        className="pointer-events-none absolute inset-0 -z-10 h-full w-full opacity-30"
         transparent
-        density={0.6}
-        speed={0.4}
-        glowIntensity={0.2}
-        twinkleIntensity={0.4}
+        density={0.5}
+        speed={0.35}
+        glowIntensity={0.18}
+        twinkleIntensity={0.32}
         hueShift={140}
         mouseInteraction={false}
       />
 
-      <div className="relative z-10 max-w-6xl mx-auto">
-        {/* Header */}
-        <div className="mb-16 max-w-2xl">
-          <p className="font-mono text-xs tracking-[0.2em] uppercase text-[#5B91A3] mb-4 flex items-center gap-3">
-            <span className="w-6 h-px bg-[#2F4A63]" />
-            The Toolkit
+      <div className="mx-auto max-w-6xl">
+        <header className="mb-12 max-w-2xl md:mb-14">
+          <p className="mb-4 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.2em] text-[#82aa9d]">
+            <span className="h-px w-6 bg-[#5B91A3]/70" />
+            The toolkit
           </p>
-          <h2 className="text-3xl md:text-5xl font-bold text-[#F2F6F8] tracking-tight leading-tight">
-            Everything between you and the offer.
+          <h2 className="text-3xl font-semibold leading-tight tracking-tight text-[#F2F6F8] md:text-5xl">
+            Make your next move with a clearer plan.
           </h2>
-        </div>
+          <p className="mt-4 max-w-xl text-sm leading-6 text-[#8FA8B8] md:text-base">
+            Build your profile, practice how you present it, and find the roles worth pursuing.
+          </p>
+        </header>
 
-        <div className="grid lg:grid-cols-[340px_1fr] gap-12 items-center">
-          {/* Wheel */}
-          <div className="justify-self-center h-[380px] w-full max-w-[340px]">
+        <div className="grid items-center gap-8 lg:grid-cols-[290px_minmax(0,1fr)] lg:gap-10">
+          <div className="relative mx-auto h-[300px] w-full max-w-[300px] sm:h-[330px]">
+            <div aria-hidden="true" className="pointer-events-none absolute inset-x-8 top-1/2 h-px bg-gradient-to-r from-transparent via-[#5B91A3]/35 to-transparent" />
             <OptionWheel
-              items={FEATURES.map((x) => x.tag)}
+              items={FEATURES.map((item) => item.tag)}
               defaultSelected={active}
-              onChange={setActive}
+              onChange={handleFeatureChange}
+              textColor="#738693"
+              activeColor="#d9eee5"
+              fontSize={2.15}
+              spacing={1.65}
+              curve={0.9}
+              tilt={6}
+              blur={1.2}
+              fade={0.28}
+              minOpacity={0.12}
+              inset={30}
+              className="[mask-image:linear-gradient(to_bottom,transparent,black_18%,black_82%,transparent)]"
             />
+            <p className="absolute bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.16em] text-[#617581]">
+              Scroll or drag to explore
+            </p>
           </div>
 
-          {/* Feature Display */}
           <AnimatePresence mode="wait">
-            <motion.div
+            <motion.article
               key={active}
-              initial={{ opacity: 0, y: 12 }}
+              initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.22 }}
-              className="grid md:grid-cols-2 gap-8 items-center bg-[#131B2B]/60 backdrop-blur-sm border border-[#2F4A63]/50 rounded-xl p-6 md:p-8"
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.2 }}
+              className="grid min-w-0 overflow-hidden rounded-2xl border border-[#2F4A63]/55 bg-[#111923]/90 shadow-[0_24px_90px_rgba(0,0,0,0.28)] md:grid-cols-[1fr_0.88fr]"
             >
-              <div>
-                <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#5B91A3]">
-                  <span>{f.index}</span>
-                  <span>/</span>
-                  <span>{f.tag}</span>
+              <div className="flex flex-col p-6 sm:p-8 lg:p-9">
+                <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.15em] text-[#82aa9d]">
+                  <span>{feature.index}</span>
+                  <span className="text-[#435b68]">/</span>
+                  <span>{feature.tag}</span>
                 </div>
 
-                <h3 className="text-2xl md:text-3xl font-bold text-[#F2F6F8] mt-3 leading-snug">
-                  {f.title}
+                <h3 className="mt-4 max-w-lg text-2xl font-semibold leading-tight tracking-tight text-[#F2F6F8] sm:text-3xl">
+                  {feature.title}
                 </h3>
-
-                <p className="mt-4 text-[#8FA8B8] leading-relaxed text-sm md:text-base">
-                  {f.description}
+                <p className="mt-4 max-w-xl text-sm leading-6 text-[#9aabb6]">
+                  {feature.description}
                 </p>
 
-                <ul className="mt-6 space-y-2.5 border-t border-[#2F4A63]/40 pt-5">
-                  {f.points.map((p) => (
-                    <li
-                      key={p}
-                      className="flex items-center gap-2.5 text-[#CFEAE0]/90 text-sm"
-                    >
-                      <span className="size-1.5 rounded-sm bg-[#5B91A3] shrink-0" />
-                      {p}
+                <ul className="mt-6 space-y-3 border-t border-[#2F4A63]/45 pt-5">
+                  {feature.points.map((point) => (
+                    <li key={point} className="flex items-center gap-3 text-sm text-[#d5e1e4]">
+                      <span aria-hidden="true" className="grid size-4 shrink-0 place-items-center rounded-full border border-[#5B91A3]/55 text-[9px] text-[#9fc5b5]">✓</span>
+                      {point}
                     </li>
                   ))}
                 </ul>
 
-                <a
-                  href={f.href}
-                  className="group inline-flex items-center gap-2 mt-7 bg-[#CFEAE0] hover:bg-[#CFEAE0]/90 active:scale-[0.98] text-[#131B2B] px-5 py-2.5 rounded-md text-sm font-semibold transition-all"
+                <Link
+                  to={feature.href}
+                  className="group mt-7 inline-flex w-fit items-center gap-2 rounded-lg bg-[#cfeae0] px-4 py-2.5 text-sm font-semibold text-[#131b2b] transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#cfeae0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111923]"
                 >
-                  {f.cta}
-                  <svg
-                    width="12"
-                    height="10"
-                    viewBox="0 0 12 10"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="transition-transform duration-150 group-hover:translate-x-0.5"
-                  >
-                    <path
-                      d="M.6 4.602h10m-4-4 4 4-4 4"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
+                  {feature.cta}
+                  <svg aria-hidden="true" width="12" height="10" viewBox="0 0 12 10" fill="none" className="transition-transform group-hover:translate-x-0.5">
+                    <path d="M.6 4.602h10m-4-4 4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
-                </a>
+                </Link>
               </div>
 
-              {/* Purpose-built Preview Panel */}
-              <div className="bg-[#0E1522]/90 border border-[#2F4A63]/60 rounded-lg p-5">
-                {f.preview}
+              <div className="relative flex min-h-[350px] flex-col items-center justify-center overflow-hidden border-t border-[#2F4A63]/45 bg-[radial-gradient(ellipse_at_50%_42%,rgba(91,145,163,0.17),transparent_58%),linear-gradient(145deg,rgba(19,32,43,0.86),rgba(10,16,24,0.9))] px-5 py-6 md:min-h-[430px] md:border-l md:border-t-0">
+                <div className="absolute left-5 top-5 flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.16em] text-[#78919f] sm:left-7 sm:top-7">
+                  <span className="size-1.5 rounded-full bg-[#9ec6b5] shadow-[0_0_10px_rgba(158,198,181,0.65)]" />
+                  In the folder
+                </div>
+                <div className="absolute right-5 top-5 font-mono text-[9px] tracking-widest text-[#526977] sm:right-7 sm:top-7">
+                  {feature.index} / 03
+                </div>
+
+                <div className="relative z-10 flex min-h-[290px] items-center justify-center pt-5">
+                  <Folder
+                    key={active}
+                    label={feature.tag}
+                    mode="book"
+                    variant="solid"
+                    color="#628f8a"
+                    paperColor="#f2f0e8"
+                    layout="spread"
+                    size={1.02}
+                    openOn="click"
+                    draggable={false}
+                    zoomOnClick={false}
+                    intro={false}
+                    tilt={0.35}
+                    bounce={0.32}
+                    onItemClick={(_, index) => setSelectedFile(index)}
+                  >
+                    {feature.files.map((file) => (
+                      <FeatureFile key={file.title} file={file} />
+                    ))}
+                  </Folder>
+                </div>
+
+                <div className="mt-2 w-full max-w-[290px] border-t border-[#2F4A63]/45 pt-3 text-center">
+                  <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-[#6f8794]">Selected file</p>
+                  <p className="mt-1 text-xs font-medium text-[#d5e1e4]">{activeFile.title}</p>
+                </div>
+                <p className="mt-3 font-mono text-[9px] tracking-wide text-[#526977]">Click the folder to open · select a card to preview</p>
               </div>
-            </motion.div>
+            </motion.article>
           </AnimatePresence>
         </div>
       </div>
