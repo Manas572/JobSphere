@@ -35,7 +35,7 @@ export default function LoginForm() {
     return (
         <div className="flex min-h-[700px] h-screen w-full bg-gray-900">
             <div className="w-full hidden md:inline-block">
-                <img className="h-full w-full object-cover" src="https://raw.githubusercontent.com/prebuiltui/prebuiltui/main/assets/login/leftSideImage.png" alt="leftSideImage" />
+                <img className="h-full w-full object-cover" src="https://i.etsystatic.com/65553175/r/il/4a3d9e/8103649191/il_fullxfull.8103649191_pa3f.jpg" alt="leftSideImage" />
             </div>
         
             <div className="w-full flex flex-col items-center justify-center overflow-y-auto py-10">

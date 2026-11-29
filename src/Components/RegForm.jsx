@@ -3,6 +3,8 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Wrongs from './Wrongs';
 import BackendApi from '../AxiInt';
 import { useAuthStore } from '../store';
+import CodeSlots from '../components/CodeSlots';
+import { useSendOtp, useVerifyOtp } from '../Queries/Otp';
 
 function getErrorMessage(error, accountCreated) {
     const responseData = error.response?.data;
@@ -38,10 +40,22 @@ function getErrorMessage(error, accountCreated) {
     return field === 'non_field_errors' ? message : `${field}: ${message}`;
 }
 
+function getOtpErrorMessage(error) {
+    const data = error.response?.data;
+    if (typeof data?.detail === 'string') return data.detail;
+    if (Array.isArray(data?.detail) && typeof data.detail[0]?.msg === 'string') return data.detail[0].msg;
+    if (typeof data?.message === 'string') return data.message;
+    return 'We couldn’t verify that code. Please try again.';
+}
+
 export default function RegisterForm() {
     const [role, setRole] = useState('CANDIDATE');
     const [err, setError] = useState(""); 
     const [email, setEmail] = useState("");
+    const [otpSent, setOtpSent] = useState(false);
+    const [otpVerified, setOtpVerified] = useState(false);
+    const [otpCode, setOtpCode] = useState('');
+    const [otpError, setOtpError] = useState('');
     const [password, setPassword] = useState("");
     const [portfolio_url, setPortfolio_url] = useState("");
     const [resume_link, setresume_link] = useState("");
@@ -52,10 +66,55 @@ export default function RegisterForm() {
     const setAuth = useAuthStore((state) => state.setAuth);
     const routeLocation = useLocation();
     const navigate = useNavigate();
+    const sendOtpMutation = useSendOtp();
+    const verifyOtpMutation = useVerifyOtp();
+
+    function handleEmailChange(event) {
+        setEmail(event.target.value);
+        setOtpSent(false);
+        setOtpVerified(false);
+        setOtpCode('');
+        setOtpError('');
+        sendOtpMutation.reset();
+        verifyOtpMutation.reset();
+    }
+
+    function handleSendOtp() {
+        const normalizedEmail = email.trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+            setOtpError('Enter a valid email address first.');
+            return;
+        }
+
+        setOtpError('');
+        sendOtpMutation.mutate(normalizedEmail, {
+            onSuccess: () => {
+                setOtpSent(true);
+                setOtpVerified(false);
+                setOtpCode('');
+                verifyOtpMutation.reset();
+            },
+            onError: (error) => setOtpError(getOtpErrorMessage(error)),
+        });
+    }
+
+    function handleOtpComplete(code) {
+        verifyOtpMutation.mutate({ email: email.trim().toLowerCase(), code }, {
+            onSuccess: () => {
+                setOtpVerified(true);
+                setOtpError('');
+            },
+            onError: (error) => setOtpError(getOtpErrorMessage(error)),
+        });
+    }
 
     async function handleSubmit(e) {
         e.preventDefault(); 
         setError("");
+        if (!otpVerified) {
+            setError('Verify your email before creating an account.');
+            return;
+        }
         setIsSubmitting(true);
         let accountCreated = false;
         try {
@@ -95,7 +154,7 @@ export default function RegisterForm() {
     return (
         <div className="flex min-h-[700px] h-screen w-full bg-gray-900">
             <div className="w-full hidden md:inline-block">
-                <img className="h-full w-full object-cover" src="https://raw.githubusercontent.com/prebuiltui/prebuiltui/main/assets/login/leftSideImage.png" alt="leftSideImage" />
+                <img className="h-full w-full object-cover" src="https://i.etsystatic.com/65553175/r/il/4a3d9e/8103649191/il_fullxfull.8103649191_pa3f.jpg" alt="leftSideImage" />
             </div>
         
             <div className="w-full flex flex-col items-center justify-center overflow-y-auto py-10">
@@ -133,7 +192,48 @@ export default function RegisterForm() {
                         <svg width="16" height="11" viewBox="0 0 16 11" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path fillRule="evenodd" clipRule="evenodd" d="M0 .55.571 0H15.43l.57.55v9.9l-.571.55H.57L0 10.45zm1.143 1.138V9.9h13.714V1.69l-6.503 4.8h-.697zM13.749 1.1H2.25L8 5.356z" fill="#9CA3AF"/>
                         </svg>
-                        <input type="email" placeholder="Email id" value={email} onChange={(e) => setEmail(e.target.value)} className="bg-transparent text-gray-200 placeholder-gray-500 outline-none text-sm w-full h-full" required />                
+                        <input type="email" placeholder="Email id" value={email} onChange={handleEmailChange} disabled={sendOtpMutation.isPending || otpVerified} className="bg-transparent text-gray-200 placeholder-gray-500 outline-none text-sm w-full h-full disabled:opacity-60" required />
+                    </div>
+
+                    <div className="mb-4 w-full">
+                        {otpSent && (
+                            <div className="mb-3 rounded-xl border border-gray-700 bg-gray-800/40 p-4">
+                                <p className="mb-2 text-sm text-gray-300">Enter the 6-digit code sent to {email.trim()}.</p>
+                                <p className="mb-3 text-xs text-gray-400">If you don’t see it in your inbox, check your spam folder.</p>
+                                <CodeSlots
+                                    length={6}
+                                    value={otpCode}
+                                    onChange={(code) => {
+                                        setOtpCode(code);
+                                        if (verifyOtpMutation.isError) {
+                                            verifyOtpMutation.reset();
+                                            setOtpError('');
+                                        }
+                                    }}
+                                    onComplete={handleOtpComplete}
+                                    status={otpVerified ? 'success' : verifyOtpMutation.isError ? 'error' : 'idle'}
+                                    disabled={verifyOtpMutation.isPending || otpVerified}
+                                    autoFocus
+                                    slotSize={42}
+                                    gap={7}
+                                    accentColor="#a5b4fc"
+                                    inkColor="#e5e7eb"
+                                    slotColor="#374151"
+                                    digitColor="#111827"
+                                />
+                                {verifyOtpMutation.isPending && <p className="mt-3 text-xs text-gray-400">Checking code…</p>}
+                                {otpVerified && <p className="mt-3 text-xs font-medium text-emerald-300">Email verified.</p>}
+                            </div>
+                        )}
+                        {otpError && <p role="alert" className="mb-3 text-left text-sm text-red-300">{otpError}</p>}
+                        <button
+                            type="button"
+                            onClick={handleSendOtp}
+                            disabled={sendOtpMutation.isPending || otpVerified}
+                            className="w-full rounded-full border border-gray-600 px-4 py-2.5 text-sm font-medium text-gray-200 transition-colors hover:border-gray-400 hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                            {sendOtpMutation.isPending ? 'Sending code…' : otpSent ? 'Resend verification code' : 'Send verification code'}
+                        </button>
                     </div>
         
                     <div className="flex items-center w-full bg-gray-800/50 border border-gray-700 focus-within:border-gray-500 transition-colors h-12 rounded-full overflow-hidden pl-6 gap-2 mb-4">
@@ -171,8 +271,8 @@ export default function RegisterForm() {
                         </>
                     )}
         
-                    <button type="submit" disabled={isSubmitting} className="mt-6 w-full h-11 rounded-full text-white bg-indigo-600 hover:bg-indigo-500 transition-colors disabled:cursor-not-allowed disabled:opacity-60" >
-                        {isSubmitting ? 'Creating account…' : 'Sign Up'}
+                    <button type="submit" disabled={isSubmitting || !otpVerified} className="mt-6 w-full h-11 rounded-full text-white bg-indigo-600 hover:bg-indigo-500 transition-colors disabled:cursor-not-allowed disabled:opacity-60" >
+                        {isSubmitting ? 'Creating account…' : otpVerified ? 'Sign Up' : 'Verify email to continue'}
                     </button>
                     
                     <p className="text-gray-400 text-sm mt-6">Already have an account? <Link to="/login" className="text-indigo-400 hover:text-indigo-300 hover:underline transition-colors" >Sign in </Link></p>
