@@ -116,7 +116,7 @@ export default function JobDetail() {
                             Apply Now
                         </button>
                         
-                        <Analysebtn />
+                        <Analysebtn jobId={job.id} />
                     </div>
                 </div>
 
