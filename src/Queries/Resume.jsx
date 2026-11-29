@@ -3,6 +3,7 @@ import BackendApi from "../AxiInt";
 
 export const resumeKeys = {
   all: ["resumes"],
+  publicList: ["publicResumes"],
   detail: (id) => ["resume", String(id)],
   public: (slug) => ["publicResume", slug],
 };
@@ -22,8 +23,17 @@ const getPublicResume = async (slug) => {
   return data;
 };
 
+const listPublicResumes = async () => {
+  const { data } = await BackendApi.get("public/resumes/");
+  return Array.isArray(data) ? data : data.results || [];
+};
+
 export function useResumeList() {
   return useQuery({ queryKey: resumeKeys.all, queryFn: listResumes });
+}
+
+export function usePublicResumeList() {
+  return useQuery({ queryKey: resumeKeys.publicList, queryFn: listPublicResumes });
 }
 
 export function useResumeDetail(id) {
@@ -56,6 +66,7 @@ export function useSaveResume() {
     onSuccess: (resume) => {
       queryClient.setQueryData(resumeKeys.detail(resume.id), resume);
       queryClient.invalidateQueries({ queryKey: resumeKeys.all });
+      queryClient.invalidateQueries({ queryKey: resumeKeys.publicList });
       if (resume.slug) {
         queryClient.invalidateQueries({ queryKey: resumeKeys.public(resume.slug) });
       }
@@ -74,6 +85,7 @@ export function useDeleteResume() {
     onSuccess: (id) => {
       queryClient.removeQueries({ queryKey: resumeKeys.detail(id) });
       queryClient.invalidateQueries({ queryKey: resumeKeys.all });
+      queryClient.invalidateQueries({ queryKey: resumeKeys.publicList });
     },
   });
 }
