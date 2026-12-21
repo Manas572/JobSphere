@@ -14,7 +14,6 @@ const NavbarComp = () => {
 
     return (
         <nav className="bg-[#0a0a10] border-b border-[#2F4A63]/30 px-6 md:px-12 lg:px-24 xl:px-40 h-16 flex items-center justify-between relative">
-            {/* Desktop Navigation */}
             <div className="hidden md:flex items-center gap-1">
                 {navItems.map((item) => (
                     <NavLink
@@ -32,8 +31,6 @@ const NavbarComp = () => {
                     </NavLink>
                 ))}
             </div>
-
-            {/* Desktop CTA */}
             <NavLink to="/login" className="group hidden md:inline-flex items-center gap-2 bg-[#CFEAE0] hover:bg-[#CFEAE0]/90 active:scale-[0.98] text-[#131B2B] text-sm font-semibold px-4 py-2 rounded-md transition-all cursor-pointer">
                 Get started
                 <svg
@@ -53,8 +50,6 @@ const NavbarComp = () => {
                     />
                 </svg>
             </NavLink>
-
-            {/* Mobile Hamburger */}
             <button
                 onClick={() => setMenuOpen(!menuOpen)}
                 aria-label="Toggle menu"

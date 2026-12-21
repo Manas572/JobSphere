@@ -19,7 +19,6 @@ const Errorpage = () => {
         }}
       />
 
-      {/* Subtle night stars */}
       <svg
         className="absolute inset-0 w-full h-full pointer-events-none opacity-40"
         xmlns="http://www.w3.org/2000/svg"
@@ -84,7 +83,6 @@ const Errorpage = () => {
         </div>
       </main>
 
-      {/* Bottom-right campsite illustration in exact palette */}
       <svg
         viewBox="0 0 680 420"
         fill="none"
@@ -106,7 +104,6 @@ const Errorpage = () => {
           </radialGradient>
         </defs>
 
-        {/* Outer organic arch */}
         <path
           d="M55 420 C75 215, 195 105, 345 92 C455 82, 560 135, 650 225 C675 250, 680 320, 680 420 Z"
           fill="#4B3C65"
@@ -117,32 +114,26 @@ const Errorpage = () => {
           {/* Night sky inside arch */}
           <rect x="40" y="70" width="660" height="360" fill="#182747" />
 
-          {/* Moon & halo */}
           <circle cx="355" cy="172" r="78" fill="url(#moon-glow)" />
           <circle cx="355" cy="172" r="24" fill="#D1BD66" />
           <circle cx="355" cy="172" r="18" fill="#FFFFFF" fillOpacity="0.65" />
 
-          {/* Distant mountain layers */}
           <path d="M40 315 L175 210 L290 285 L430 190 L570 280 L690 225 L690 420 L40 420 Z" fill="#4B3C65" fillOpacity="0.7" />
           <path d="M40 345 L140 260 L255 320 L380 235 L515 320 L690 265 L690 420 L40 420 Z" fill="#79B7AA" fillOpacity="0.32" />
           <path d="M40 370 L210 305 L345 348 L485 292 L690 340 L690 420 L40 420 Z" fill="#081630" fillOpacity="0.55" />
 
-          {/* Pine silhouettes */}
           <polygon points="155,355 175,295 195,355" fill="#081630" fillOpacity="0.7" />
           <polygon points="182,360 198,312 214,360" fill="#081630" fillOpacity="0.55" />
           <polygon points="575,365 595,300 615,365" fill="#081630" fillOpacity="0.65" />
 
-          {/* Ground plane */}
           <path d="M40 368 Q340 340 690 374 L690 425 L40 425 Z" fill="#081630" />
 
-          {/* A-frame tent */}
           <polygon points="485,205 365,382 605,382" fill="#79B7AA" />
           <polygon points="485,205 425,382 545,382" fill="#4B3C65" />
           <polygon points="485,205 462,382 508,382" fill="#081630" fillOpacity="0.75" />
           <line x1="485" y1="205" x2="345" y2="385" stroke="#FFFFFF" strokeOpacity="0.35" strokeWidth="2" />
           <line x1="485" y1="205" x2="625" y2="385" stroke="#FFFFFF" strokeOpacity="0.35" strokeWidth="2" />
 
-          {/* Campfire */}
           <circle cx="315" cy="378" r="72" fill="url(#fire-glow)" />
           <rect x="292" y="392" width="46" height="8" rx="4" transform="rotate(-12 292 392)" fill="#4B3C65" />
           <rect x="294" y="388" width="46" height="8" rx="4" transform="rotate(14 294 388)" fill="#4B3C65" />
@@ -150,7 +141,6 @@ const Errorpage = () => {
           <path d="M315 352 C325 365, 326 379, 315 390 C304 379, 305 365, 315 352 Z" fill="#FFFFFF" fillOpacity="0.85" />
         </g>
 
-        {/* Subtle arch outline */}
         <path
           d="M55 420 C75 215, 195 105, 345 92 C455 82, 560 135, 650 225 C675 250, 680 320, 680 420"
           stroke="#4B3C65"
