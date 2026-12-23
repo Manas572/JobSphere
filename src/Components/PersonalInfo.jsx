@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import WizardLayout from './FormLeft';
-import { useUpdatePersonalInfo } from '../Queries/UpdProfile';
+import { getPersonalInfoErrorDetails, useUpdatePersonalInfo } from '../Queries/UpdProfile';
 import { useSkillinfo } from '../Queries/Skillfetch'; 
 import Skilldropdown from './Skilldropdown';
 
@@ -22,6 +22,8 @@ const PersonalInfoForm = ({ initialData, onNext }) => {
         portfolio_url: '', linkedin_url: '', github_url: '', codolio_url: '',
     });
     const [skills, setSkills] = useState([]);
+    const [fieldErrors, setFieldErrors] = useState({});
+    const [formError, setFormError] = useState('');
     const updateProfile = useUpdatePersonalInfo();
     
     const { data: availableSkills } = useSkillinfo(); 
@@ -36,7 +38,17 @@ const PersonalInfoForm = ({ initialData, onNext }) => {
         setSkills(initialData.skills || []);
     }, [initialData]);
 
-    const handleInputChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
+    const handleInputChange = (e) => {
+        const { name, value } = e.target;
+        setFormData((current) => ({ ...current, [name]: value }));
+        setFieldErrors((current) => {
+            if (!current[name]) return current;
+            const next = { ...current };
+            delete next[name];
+            return next;
+        });
+        setFormError('');
+    };
 
     const handleAddSkill = (newSkillObj) => {
         if (newSkillObj && !skills.some(s => (s.id || s) === (newSkillObj.id || newSkillObj))) {
@@ -51,9 +63,16 @@ const PersonalInfoForm = ({ initialData, onNext }) => {
     const handleSubmit = (e) => {
         e.preventDefault();
         const skillPayload = skills.map(s => s.id || s);
+        setFieldErrors({});
+        setFormError('');
 
         updateProfile.mutate({ ...formData, skills: skillPayload }, {
-            onSuccess: (data) => { if (onNext) onNext(data); }
+            onSuccess: (data) => { if (onNext) onNext(data); },
+            onError: (error) => {
+                const details = getPersonalInfoErrorDetails(error, fields.map((field) => field.name));
+                setFieldErrors(details.fieldErrors);
+                setFormError(details.formError);
+            },
         });
     };
 
@@ -62,11 +81,13 @@ const PersonalInfoForm = ({ initialData, onNext }) => {
             <h2 className="mb-6 border-b border-[#263748] pb-4 text-lg font-semibold text-white">Basic information</h2>
             
             <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
+                {formError && <p role="alert" className="rounded-lg border border-[#a45e56]/45 bg-[#a45e56]/10 px-4 py-3 text-sm text-[#f0aaa0]">{formError}</p>}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     {fields.map(({ name, label, type, placeholder }) => (
                         <div key={name} className={`flex flex-col gap-2 ${name === 'codolio_url' ? 'sm:col-span-2' : ''}`}>
                             <label htmlFor={name} className="text-[13px] font-medium text-[#d5dfe7]">{label}</label>
-                            <input id={name} type={type} name={name} value={formData[name] || ''} onChange={handleInputChange} placeholder={placeholder} className={inputClass} />
+                            <input id={name} type={type} name={name} value={formData[name] || ''} onChange={handleInputChange} placeholder={placeholder} aria-invalid={Boolean(fieldErrors[name])} aria-describedby={fieldErrors[name] ? `${name}-error` : undefined} className={`${inputClass} ${fieldErrors[name] ? 'border-[#a45e56] focus:border-[#a45e56] focus:ring-[#a45e56]/20' : ''}`} />
+                            {fieldErrors[name] && <p id={`${name}-error`} role="alert" className="text-sm text-[#f0aaa0]">{fieldErrors[name]}</p>}
                         </div>
                     ))}
                 </div>
@@ -97,8 +118,8 @@ const PersonalInfoForm = ({ initialData, onNext }) => {
                 </div>
 
                 <div className="mt-4 flex justify-end">
-                    <button type="submit" className="w-full cursor-pointer rounded-lg bg-[#cfeae0] px-5 py-3 text-sm font-semibold text-[#131b2b] transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#cfeae0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111a27] sm:w-auto">
-                        Save & Continue
+                    <button type="submit" disabled={updateProfile.isPending} className="w-full cursor-pointer rounded-lg bg-[#cfeae0] px-5 py-3 text-sm font-semibold text-[#131b2b] transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#cfeae0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111a27] disabled:cursor-wait disabled:opacity-60 sm:w-auto">
+                        {updateProfile.isPending ? 'Saving…' : 'Save & Continue'}
                     </button>
                 </div>
             </form>
