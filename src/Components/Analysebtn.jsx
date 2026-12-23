@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useReportGeneration } from '../Queries/ReportGeneration';
 
+const MAX_RESUME_SIZE_BYTES = 5 * 1024 * 1024;
+
 const severityStyles = {
     high: 'border-[#a45e56]/50 bg-[#a45e56]/10 text-[#f0aaa0]',
     medium: 'border-[#b3874d]/50 bg-[#b3874d]/10 text-[#e5c28b]',
@@ -116,6 +118,10 @@ export default function Analysebtn({ jobId }) {
             setFileError('Choose a PDF resume.');
             return;
         }
+        if (file.size > MAX_RESUME_SIZE_BYTES) {
+            setFileError('Choose a PDF resume that is 5 MB or smaller.');
+            return;
+        }
         if (!jobId) {
             setFileError('This job could not be identified. Refresh the page and try again.');
             return;
@@ -193,7 +199,7 @@ export default function Analysebtn({ jobId }) {
                                     </div>
                                     <h3 className="mt-4 text-base font-semibold text-white">Upload a PDF resume</h3>
                                     <p className="mt-2 text-sm leading-6 text-[#91a1b1]">We’ll compare its experience and skills with this job description and prepare interview questions and a study plan.</p>
-                                    <p className="mt-2 text-xs text-[#8292a2]">PDF only · up to 10 MB</p>
+                                    <p className="mt-2 text-xs text-[#8292a2]">PDF only · up to 5 MB</p>
                                     {fileError && <p role="alert" className="mt-4 rounded-lg border border-[#a45e56]/45 bg-[#a45e56]/10 px-4 py-3 text-sm text-[#f0aaa0]">{fileError}</p>}
                                     {reportMutation.isError && <p role="alert" className="mt-4 rounded-lg border border-[#a45e56]/45 bg-[#a45e56]/10 px-4 py-3 text-sm text-[#f0aaa0]">{getErrorMessage(reportMutation.error)}</p>}
                                     <button type="button" onClick={requestFile} className="mt-5 rounded-lg bg-[#cfeae0] px-5 py-2.5 text-sm font-semibold text-[#131b2b] transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#cfeae0]">

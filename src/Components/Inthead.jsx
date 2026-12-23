@@ -4,13 +4,36 @@ import IntAnalysis from './IntAnalysis';
 import { useextskills } from '../store';
 import { useInterviewStore } from '../store';
 
+const MAX_RESUME_SIZE_BYTES = 5 * 1024 * 1024;
+
 const Inthead = ({ onStart }) => {
   const [file, setFile] = useState(null);
+  const [fileError, setFileError] = useState('');
   const {extskills,setextskills}=useextskills()
   const setResumeContext = useInterviewStore((state) => state.setResumeContext);
   const { mutate: extractSkills, isPending, data } = useExtractSkills();
 
-  const handleFileChange = (e) => setFile(e.target.files[0]);
+  const handleFileChange = (e) => {
+    const selectedFile = e.target.files?.[0];
+    if (!selectedFile) return;
+
+    if (!selectedFile.name.toLowerCase().endsWith('.pdf')) {
+      setFile(null);
+      setFileError('Choose a PDF resume.');
+      e.target.value = '';
+      return;
+    }
+
+    if (selectedFile.size > MAX_RESUME_SIZE_BYTES) {
+      setFile(null);
+      setFileError('Choose a PDF resume that is 5 MB or smaller.');
+      e.target.value = '';
+      return;
+    }
+
+    setFileError('');
+    setFile(selectedFile);
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -58,6 +81,8 @@ const Inthead = ({ onStart }) => {
               </span>
               <input type="file" accept=".pdf" onChange={handleFileChange} className="hidden" />
             </label>
+            <p className="text-xs text-zinc-400">PDF only · up to 5 MB</p>
+            {fileError && <p role="alert" className="rounded-lg border border-red-400/30 bg-red-500/10 px-3 py-2 text-sm text-red-200">{fileError}</p>}
             <button
               type="submit"
               disabled={!file || isPending}
