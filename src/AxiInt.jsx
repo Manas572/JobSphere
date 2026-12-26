@@ -13,6 +13,36 @@ const BackendApi = axios.create({
   withCredentials: true,
 });
 
+let csrfToken = null;
+let csrfTokenRequest = null;
+
+const getCsrfToken = async () => {
+  if (csrfToken) return csrfToken;
+
+  if (!csrfTokenRequest) {
+    csrfTokenRequest = BackendApi.get('/api/csrf/')
+      .then((response) => {
+        csrfToken = response.data.csrfToken;
+        return csrfToken;
+      })
+      .finally(() => {
+        csrfTokenRequest = null;
+      });
+  }
+
+  return csrfTokenRequest;
+};
+
+BackendApi.interceptors.request.use(async (config) => {
+  const method = (config.method || 'get').toLowerCase();
+  if (['post', 'put', 'patch', 'delete'].includes(method)) {
+    const token = await getCsrfToken();
+    config.headers = config.headers || {};
+    config.headers['X-CSRFToken'] = token;
+  }
+  return config;
+});
+
 BackendApi.interceptors.response.use(
   (response) => response,
   async (error) => {
