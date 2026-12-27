@@ -1,13 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { SendHorizonal, Bot, Loader2 } from 'lucide-react';
-import { useInterviewStore } from '../store';
+import { buildR2EvaluationPayload, useInterviewStore } from '../store';
 import BackendApi from '../AxiInt';
 
 const RoundThreeChat = () => {
   const { r3Messages, addMessage } = useInterviewStore();
   const r1Messages = useInterviewStore((state) => state.r1Messages);
   const r1Vector = useInterviewStore((state) => state.r1Vector);
+  const cf = useInterviewStore((state) => state.cf);
   const r1Evaluation = useInterviewStore((state) => state.r1Evaluation);
   const setR1Evaluation = useInterviewStore((state) => state.setR1Evaluation);
   const resumeContext = useInterviewStore((state) => state.resumeContext);
@@ -62,6 +63,7 @@ const RoundThreeChat = () => {
       }));
       const { data } = await BackendApi.post('/api/evaluate-interview', {
         r1_messages: toTranscript(r1Messages),
+        r2_results: buildR2EvaluationPayload(cf),
         r3_messages: toTranscript(r3Messages),
         r1_vector: r1Vector,
         resume_context: resumeContext,
@@ -112,7 +114,11 @@ const RoundThreeChat = () => {
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-gray-300">{r1Evaluation.summary}</p>
             </div>
-            {[['Round 1 · Core concepts', r1Evaluation.round_one], ['Round 3 · Project deep-dive', r1Evaluation.round_three]].map(([title, round]) => (
+            {[
+              ['Round 1 · Core concepts', r1Evaluation.round_one],
+              ['Round 2 · Hands-on coding', r1Evaluation.round_two],
+              ['Round 3 · Project deep-dive', r1Evaluation.round_three],
+            ].filter(([, round]) => Boolean(round)).map(([title, round]) => (
               <div key={title} className="border-t border-gray-800 pt-4">
                 <div className="flex items-center justify-between gap-4">
                   <h3 className="font-semibold text-white">{title}</h3>
@@ -178,7 +184,7 @@ const RoundThreeChat = () => {
           disabled={sending || evaluating || Boolean(r1Evaluation) || !r3Messages.some((message) => message.from === 'user')}
           className="w-full rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-sm font-semibold text-emerald-200 hover:bg-emerald-500/15 transition-colors disabled:opacity-40"
         >
-          {evaluating ? <span className="inline-flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Evaluating Round 1 and Round 3…</span> : r1Evaluation ? 'Interview evaluated' : 'Finish interview and get evaluation'}
+          {evaluating ? <span className="inline-flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Evaluating Round 1, Round 2, and Round 3…</span> : r1Evaluation ? 'Interview evaluated' : 'Finish interview and get evaluation'}
         </button>
       </form>
     </>

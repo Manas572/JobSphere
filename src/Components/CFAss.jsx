@@ -6,9 +6,11 @@ import { verifyCFProblem } from '../Queries/Codeforces';
 const fmt = (s) =>
   [s / 3600, (s % 3600) / 60, s % 60].map((v) => String(Math.floor(v)).padStart(2, '0')).join(':');
 
+const ROUND_DURATION_SECONDS = 2 * 60 * 60;
+
 const CFAssessment = () => {
-  const { cf, passProblem, nextRound } = useInterviewStore();
-  const [seconds, setSeconds] = useState(2 * 60 * 60);
+  const { cf, passProblem, recordCFAttempt, nextRound } = useInterviewStore();
+  const [seconds, setSeconds] = useState(ROUND_DURATION_SECONDS);
   const [status, setStatus] = useState('');
   const [checking, setChecking] = useState(false);
 
@@ -28,9 +30,18 @@ const CFAssessment = () => {
     try {
       const { data } = await verifyCFProblem(cf.handle, p);
       setStatus(data.message || 'Problem verified.');
-      passProblem();
+      passProblem({
+        submission_id: data.submissionId ?? null,
+        verdict: data.verdict ?? 'OK',
+        language: data.language ?? null,
+        time_consumed_ms: data.timeConsumedMillis ?? null,
+        memory_consumed_bytes: data.memoryConsumedBytes ?? null,
+        submitted_at: data.creationTimeSeconds ?? null,
+      });
     } catch (error) {
-      setStatus(error.response?.data?.message || error.response?.data?.detail || 'Could not verify the submission. Please try again.');
+      const msg = error.response?.data?.message || error.response?.data?.detail || 'Could not verify the submission. Please try again.';
+      recordCFAttempt(p, msg);
+      setStatus(msg);
     } finally {
       setChecking(false);
     }

@@ -69,6 +69,71 @@ export const useResumeStore = create((set) => ({
     })),
 }));
 
+const R2_TIME_LIMIT_SECONDS = 2 * 60 * 60;
+
+const getProblemKey = (problem) => `${problem.contestId}-${problem.index}`;
+
+const createInitialCFState = () => ({
+  handle: null,
+  verified: false,
+  problemIndex: 0,
+  problems: [],
+  challenge: null,
+  problemResults: {},
+  startedAt: null,
+  finishedAt: null,
+  skipped: false,
+});
+
+export const buildR2EvaluationPayload = (cf) => {
+  const problems = (cf?.problems || []).map((problem) => {
+    const result = cf?.problemResults?.[getProblemKey(problem)] || {};
+    return {
+      contestId: problem.contestId,
+      index: problem.index,
+      name: problem.name,
+      rating: problem.rating,
+      tags: problem.tags || [],
+      status: result.solved ? "solved" : "unsolved",
+      verification_attempts: result.attempts || 0,
+      last_error: result.solved ? null : (result.lastError || null),
+      solved_at: result.solvedAt || null,
+      submission: result.submission || null,
+    };
+  });
+
+  const solvedCount = problems.filter((problem) => problem.status === "solved").length;
+  const totalAssigned = problems.length;
+  const startMs = cf?.startedAt ? Date.parse(cf.startedAt) : NaN;
+  const endMs = cf?.finishedAt ? Date.parse(cf.finishedAt) : Date.now();
+  const timeSpentSeconds = Number.isFinite(startMs)
+    ? Math.max(0, Math.min(R2_TIME_LIMIT_SECONDS, Math.round((endMs - startMs) / 1000)))
+    : null;
+
+  let status = "not_started";
+  if (cf?.verified && totalAssigned > 0 && solvedCount === totalAssigned) {
+    status = "completed";
+  } else if (cf?.skipped) {
+    status = solvedCount > 0 ? "partial" : "skipped";
+  } else if (cf?.verified) {
+    status = solvedCount > 0 ? "partial" : "incomplete";
+  }
+
+  return {
+    handle: cf?.handle || null,
+    verified: Boolean(cf?.verified),
+    status,
+    skipped: Boolean(cf?.skipped),
+    total_assigned: totalAssigned,
+    solved_count: solvedCount,
+    time_spent_seconds: timeSpentSeconds,
+    time_limit_seconds: R2_TIME_LIMIT_SECONDS,
+    started_at: cf?.startedAt || null,
+    finished_at: cf?.finishedAt || null,
+    problems,
+  };
+};
+
 export const useInterviewStore = create((set) => ({
   round: 1,
   r1Messages: [],
@@ -84,7 +149,7 @@ export const useInterviewStore = create((set) => ({
   r3Messages: [],
   r1Evaluation: null,
   resumeContext: { skills: [], projects: [] },
-  cf: { handle: null, verified: false, problemIndex: 0, problems: [], challenge: null },
+  cf: createInitialCFState(),
 
   addMessage: (round, msg) =>
     set((s) =>
@@ -123,12 +188,77 @@ export const useInterviewStore = create((set) => ({
     r1FinishReason: null,
     r3Messages: [],
     r1Evaluation: null,
-    cf: { handle: null, verified: false, problemIndex: 0, problems: [], challenge: null },
+    cf: createInitialCFState(),
   }),
-  nextRound: () => set((s) => ({ round: Math.min(3, s.round + 1) })),
+  nextRound: () => set((s) => {
+    const next = Math.min(3, s.round + 1);
+    if (s.round === 2 && next === 3) {
+      const skipped = !s.cf.verified || s.cf.problemIndex < s.cf.problems.length;
+      return {
+        round: next,
+        cf: {
+          ...s.cf,
+          skipped,
+          finishedAt: s.cf.finishedAt || new Date().toISOString(),
+        },
+      };
+    }
+    return { round: next };
+  }),
   setCFChallenge: (handle, challenge) => set((s) => ({ cf: { ...s.cf, handle, challenge } })),
-  verifyHandle: (handle, problems) => set({ cf: { handle, verified: true, problemIndex: 0, problems: ['1000', '1400', '1700'].map((rating) => problems?.[rating]).filter(Boolean), challenge: null } }),
-  passProblem: () => set((s) => ({ cf: { ...s.cf, problemIndex: s.cf.problemIndex + 1 } })),
+  verifyHandle: (handle, problems) => set({
+    cf: {
+      ...createInitialCFState(),
+      handle,
+      verified: true,
+      problems: ['1000', '1400', '1700'].map((rating) => problems?.[rating]).filter(Boolean),
+      startedAt: new Date().toISOString(),
+    },
+  }),
+  recordCFAttempt: (problem, lastError) => set((s) => {
+    if (!problem) return s;
+    const key = getProblemKey(problem);
+    const prev = s.cf.problemResults[key] || { solved: false, attempts: 0, lastError: null, solvedAt: null, submission: null };
+    return {
+      cf: {
+        ...s.cf,
+        problemResults: {
+          ...s.cf.problemResults,
+          [key]: {
+            ...prev,
+            attempts: (prev.attempts || 0) + 1,
+            lastError: lastError || prev.lastError,
+          },
+        },
+      },
+    };
+  }),
+  passProblem: (submission = null) => set((s) => {
+    const current = s.cf.problems[s.cf.problemIndex];
+    const nextIndex = s.cf.problemIndex + 1;
+    const now = new Date().toISOString();
+    const problemResults = { ...s.cf.problemResults };
+    if (current) {
+      const key = getProblemKey(current);
+      const prev = problemResults[key] || { attempts: 0 };
+      problemResults[key] = {
+        ...prev,
+        solved: true,
+        attempts: (prev.attempts || 0) + 1,
+        lastError: null,
+        solvedAt: now,
+        submission,
+      };
+    }
+    return {
+      cf: {
+        ...s.cf,
+        problemIndex: nextIndex,
+        problemResults,
+        finishedAt: nextIndex >= s.cf.problems.length ? now : s.cf.finishedAt,
+      },
+    };
+  }),
   reset: () => set({
     round: 1,
     r1Messages: [],
@@ -144,6 +274,6 @@ export const useInterviewStore = create((set) => ({
     r3Messages: [],
     r1Evaluation: null,
     resumeContext: { skills: [], projects: [] },
-    cf: { handle: null, verified: false, problemIndex: 0, problems: [], challenge: null },
+    cf: createInitialCFState(),
   }),
 }));
