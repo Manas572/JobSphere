@@ -5,6 +5,7 @@ import Home from './Pages/Home';
 import Jobpage from './Pages/Jobpage';
 import JobDetail from './Pages/Jobdetail';
 import Apply from './Pages/Apply';
+import ApplicationsPage from './Pages/Apppage';
 import Myprofile from './Pages/Myprofile';
 import EducationUpdateForm from './Components/Eduupdform';
 import ProjectUpdateForm from './Components/Proupdform';
@@ -37,6 +38,7 @@ function App() {
         <Route path="/resume/createres" element={<ResCreate />} />
         <Route path="/resume/createres/:id" element={<ResCreate />} />
         <Route path="/jobs" element={<Jobpage />} />
+        <Route path="/applications" element={<ApplicationsPage />} />
         <Route path="/interview" element={<Interview />} />
         <Route path="/interview/session" element={<InterviewPage />} />
         <Route path="/jobs/:id" element={<JobDetail />} />

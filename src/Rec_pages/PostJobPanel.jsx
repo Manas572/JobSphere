@@ -1,49 +1,189 @@
-import { useState } from 'react';
-import { X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { AlertCircle, Loader2, X } from 'lucide-react';
 
 const initialForm = { title: '', location: '', salary: '', description: '' };
+
+function formatInrHint(rawValue) {
+  const amount = Number(rawValue);
+  if (!rawValue || !Number.isFinite(amount) || amount < 1) return '';
+  const formatted = new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: 'INR',
+    maximumFractionDigits: 0,
+  }).format(amount);
+  const lpa = amount >= 100000 ? ` · ${(amount / 100000).toFixed(1)} LPA` : '';
+  return `${formatted} / year${lpa}`;
+}
 
 export default function PostJobPanel({ onClose, onSubmit }) {
   const [form, setForm] = useState(initialForm);
   const [error, setError] = useState('');
-  const update = (event) => setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
+  const [submitting, setSubmitting] = useState(false);
 
-  const submit = (event) => {
-    event.preventDefault();
-    const salary = Number(form.salary);
-    if (!form.title.trim() || !form.location.trim() || !form.description.trim() || !salary || salary < 1) {
-      setError('Complete each field and enter a valid annual salary.');
-      return;
-    }
-    onSubmit({
-      salary,
-      title: form.title.trim(),
-      location: form.location.trim(),
-      description: form.description.trim(),
-    });
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape' && !submitting) onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose, submitting]);
+
+  const update = (event) => {
+    const { name, value } = event.target;
+    setForm((current) => ({ ...current, [name]: value }));
+    if (error) setError('');
   };
 
+  const submit = async (event) => {
+    event.preventDefault();
+    if (submitting) return;
+
+    const salary = Number(form.salary);
+    if (!form.title.trim() || !form.location.trim() || !form.description.trim() || !salary || salary < 1) {
+      setError('Fill in all fields and enter a valid annual salary.');
+      return;
+    }
+
+    setSubmitting(true);
+    setError('');
+    try {
+      await onSubmit({
+        salary,
+        title: form.title.trim(),
+        location: form.location.trim(),
+        description: form.description.trim(),
+      });
+    } catch (err) {
+      setError(err?.message || 'Could not publish this role. Please try again.');
+      setSubmitting(false);
+    }
+  };
+
+  const salaryHint = formatInrHint(form.salary);
+
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/65" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-      <section role="dialog" aria-modal="true" aria-labelledby="post-job-title" className="flex h-full w-full max-w-xl flex-col border-l border-white/10 bg-[#101416] shadow-2xl">
-        <header className="flex items-start justify-between border-b border-white/10 px-5 py-5 sm:px-7">
-          <div><p className="text-xs uppercase tracking-[0.12em] text-[#8c969c]">New listing</p><h2 id="post-job-title" className="mt-1 text-xl font-semibold text-white">Post a job</h2><p className="mt-1 text-sm text-[#9ba3a8]">Share the role details candidates need to decide if it fits.</p></div>
-          <button onClick={onClose} aria-label="Close job form" className="rounded-md p-2 text-[#9ba3a8] hover:bg-white/5 hover:text-white"><X size={19} /></button>
-        </header>
-        <form onSubmit={submit} className="flex flex-1 flex-col overflow-y-auto">
-          <div className="flex-1 space-y-5 px-5 py-6 sm:px-7">
-            <Field label="Job title" name="title" value={form.title} onChange={update} placeholder="e.g. Senior Backend Engineer" required />
-            <div className="grid gap-5 sm:grid-cols-2">
-              <Field label="Location" name="location" value={form.location} onChange={update} placeholder="City or Remote" required />
-              <Field label="Annual salary (INR)" name="salary" type="number" min="1" value={form.salary} onChange={update} placeholder="1800000" required />
-            </div>
-            <label className="block"><span className="mb-2 block text-sm font-medium text-[#d9dddf]">Role description</span><textarea name="description" value={form.description} onChange={update} rows={9} required placeholder="What will this person work on? Include responsibilities and the experience you are looking for." className="w-full resize-y rounded-lg border border-white/10 bg-[#0b0d0f] px-3.5 py-3 text-sm leading-6 text-white outline-none placeholder:text-[#687279] focus:border-[#93b8ab] focus:ring-2 focus:ring-[#93b8ab]/20" /></label>
-            <p className="text-xs leading-5 text-[#7f898f]">This preview uses the job fields currently supported by NextHire. Employment type and application settings can be added when the API is ready.</p>
-            {error && <p role="alert" className="text-sm text-[#f0a7a7]">{error}</p>}
+    <div
+      className="fixed inset-0 z-50 flex justify-end bg-black/75 backdrop-blur-[2px]"
+      role="presentation"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget && !submitting) onClose();
+      }}
+    >
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="post-job-title"
+        className="flex h-full w-full max-w-xl flex-col border-l border-zinc-800 bg-[#0e0e11] shadow-2xl"
+      >
+        <header className="flex items-start justify-between gap-4 border-b border-zinc-800/90 px-5 py-4 sm:px-6">
+          <div>
+            <h2 id="post-job-title" className="text-base font-semibold tracking-tight text-zinc-100">
+              New role
+            </h2>
+            <p className="mt-0.5 text-xs text-zinc-400">
+              Published listings appear immediately to candidates on NextHire.
+            </p>
           </div>
-          <footer className="flex justify-end gap-3 border-t border-white/10 px-5 py-4 sm:px-7">
-            <button type="button" onClick={onClose} className="rounded-lg px-4 py-2.5 text-sm text-[#a6afb4] hover:bg-white/5 hover:text-white">Cancel</button>
-            <button type="submit" className="rounded-lg bg-[#c9e4dc] px-4 py-2.5 text-sm font-semibold text-[#15221f] hover:bg-[#d9eee7]">Add listing to preview</button>
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={submitting}
+            aria-label="Close job form"
+            className="rounded-md p-1.5 text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-100 disabled:opacity-40"
+          >
+            <X size={17} />
+          </button>
+        </header>
+
+        <form onSubmit={submit} className="flex flex-1 flex-col overflow-y-auto">
+          <div className="flex-1 space-y-5 px-5 py-5 sm:px-6">
+            <Field
+              label="Role title"
+              name="title"
+              value={form.title}
+              onChange={update}
+              placeholder="e.g. Senior Backend Engineer"
+              disabled={submitting}
+              autoFocus
+              required
+            />
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field
+                label="Location"
+                name="location"
+                value={form.location}
+                onChange={update}
+                placeholder="Bengaluru or Remote"
+                disabled={submitting}
+                required
+              />
+              <div>
+                <Field
+                  label="Annual salary (INR)"
+                  name="salary"
+                  type="number"
+                  min="1"
+                  step="any"
+                  value={form.salary}
+                  onChange={update}
+                  placeholder="1800000"
+                  disabled={submitting}
+                  required
+                />
+                {salaryHint && (
+                  <p className="mt-1.5 text-[11px] text-zinc-400 tabular-nums">{salaryHint}</p>
+                )}
+              </div>
+            </div>
+
+            <label className="block">
+              <div className="mb-1.5 flex items-baseline justify-between">
+                <span className="text-xs font-medium text-zinc-300">Role description</span>
+                <span className="text-[11px] text-zinc-500 tabular-nums">
+                  {form.description.length} chars
+                </span>
+              </div>
+              <textarea
+                name="description"
+                value={form.description}
+                onChange={update}
+                rows={10}
+                disabled={submitting}
+                required
+                placeholder="Outline core responsibilities, tech stack, and what good performance looks like in the first 90 days."
+                className="w-full resize-y rounded-md border border-zinc-800 bg-[#09090b] px-3 py-2.5 text-sm leading-6 text-zinc-100 outline-none transition-colors placeholder:text-zinc-600 focus:border-zinc-500 disabled:opacity-50"
+              />
+            </label>
+
+            {error && (
+              <div
+                role="alert"
+                className="flex items-start gap-2 rounded-md border border-rose-500/30 bg-rose-950/30 px-3 py-2.5 text-xs leading-5 text-rose-200"
+              >
+                <AlertCircle size={14} className="mt-0.5 shrink-0 text-rose-400" />
+                <span>{error}</span>
+              </div>
+            )}
+          </div>
+
+          <footer className="flex items-center justify-end gap-2.5 border-t border-zinc-800/90 bg-[#0c0c0f] px-5 py-3.5 sm:px-6">
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={submitting}
+              className="h-9 rounded-md px-3.5 text-sm font-medium text-zinc-400 transition-colors hover:bg-zinc-800/80 hover:text-zinc-100 disabled:opacity-40"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-zinc-100 px-4 text-sm font-medium text-zinc-950 transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {submitting && <Loader2 size={14} className="animate-spin" />}
+              {submitting ? 'Publishing...' : 'Publish role'}
+            </button>
           </footer>
         </form>
       </section>
@@ -52,5 +192,18 @@ export default function PostJobPanel({ onClose, onSubmit }) {
 }
 
 function Field({ label, name, value, onChange, placeholder, type = 'text', ...props }) {
-  return <label className="block"><span className="mb-2 block text-sm font-medium text-[#d9dddf]">{label}</span><input name={name} type={type} value={value} onChange={onChange} placeholder={placeholder} className="h-11 w-full rounded-lg border border-white/10 bg-[#0b0d0f] px-3.5 text-sm text-white outline-none placeholder:text-[#687279] focus:border-[#93b8ab] focus:ring-2 focus:ring-[#93b8ab]/20" {...props} /></label>;
+  return (
+    <label className="block">
+      <span className="mb-1.5 block text-xs font-medium text-zinc-300">{label}</span>
+      <input
+        name={name}
+        type={type}
+        value={value}
+        onChange={onChange}
+        placeholder={placeholder}
+        className="h-9 w-full rounded-md border border-zinc-800 bg-[#09090b] px-3 text-sm text-zinc-100 outline-none transition-colors placeholder:text-zinc-600 focus:border-zinc-500 disabled:opacity-50"
+        {...props}
+      />
+    </label>
+  );
 }

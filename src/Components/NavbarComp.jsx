@@ -39,6 +39,7 @@ const NavbarComp = () => {
         { name: 'home', link: '/' },
         { name: 'profile', link: '/profile' },
         { name: 'jobs', link: '/jobs' },
+        { name: 'applications', link: '/applications' },
         { name: 'interview', link: '/interview' },
         { name: 'resume', link: '/resume' },
     ];
