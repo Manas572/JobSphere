@@ -18,12 +18,14 @@ import RecruiterDashboard from './Rec_pages/RecruiterDashboard';
 import Errorpage from './Components/errorpage';
 import ProtectedRoute from './Components/ProtectedRoute';
 import LoginFirst from './Components/LoginFirst';
+import Logout from './Pages/Logout';
 
 function App() {
   return (
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/logout" element={<Logout />} />
       <Route path="/register" element={<RegPage />} />
       <Route path="/login-required" element={<LoginFirst />} />
       <Route path="/public/resume/:slug" element={<PublicResume />} />
