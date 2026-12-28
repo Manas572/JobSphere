@@ -8,6 +8,39 @@ import JobNF from './JobNF';
 import Wrongs from './Wrongs';
 
 const inputClass = "w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white placeholder:text-white/30 text-sm focus:outline-none focus:border-green-500 focus:ring-1 focus:ring-green-500 transition";
+const inputErrorClass = "w-full bg-white/5 border border-red-500/60 rounded-lg px-4 py-3 text-white placeholder:text-white/30 text-sm focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition";
+
+const FIELD_NAMES = ['email', 'resume_link', 'linkedin_url', 'github_url', 'portfolio_url', 'codolio_url'];
+
+const toErrorText = (value) => {
+    if (Array.isArray(value)) return value.map((item) => toErrorText(item)).filter(Boolean).join(' ');
+    if (typeof value === 'string') return value;
+    if (value && typeof value === 'object') return Object.values(value).map(toErrorText).filter(Boolean).join(' ');
+    return '';
+};
+
+const parseApplyErrors = (error) => {
+    const data = error?.response?.data;
+    if (!data || typeof data !== 'object') {
+        return { fieldErrors: {}, generalError: 'Failed to submit application. Please try again.' };
+    }
+
+    const fieldErrors = {};
+    for (const field of FIELD_NAMES) {
+        if (data[field]) {
+            fieldErrors[field] = toErrorText(data[field]);
+        }
+    }
+
+    const generalRaw = data.error || data.message || data.detail || data.non_field_errors;
+    const generalError = generalRaw
+        ? toErrorText(generalRaw)
+        : Object.keys(fieldErrors).length > 0
+            ? 'Please fix the highlighted fields below.'
+            : 'Failed to submit application. Please try again.';
+
+    return { fieldErrors, generalError };
+};
 
 const optionalFields = [
     { name: 'linkedin_url', label: 'LinkedIn URL', placeholder: 'https://linkedin.com/in/...' },
@@ -21,6 +54,8 @@ export default function ApplyForm() {
     const [formData, setFormData] = useState({
         email: '', resume_link: '', portfolio_url: '', linkedin_url: '', github_url: '', codolio_url: ''
     });
+    const [fieldErrors, setFieldErrors] = useState({});
+    const [generalError, setGeneralError] = useState('');
 
     const { data: job, isLoading, isError: isJobError } = useQuery({
         queryKey: ['job', id],
@@ -28,23 +63,39 @@ export default function ApplyForm() {
     });
 
     const mutation = useMutation({
-        mutationFn: async (data) => await BackendApi.post(`apply/${id}/`, data)
+        mutationFn: async (data) => await BackendApi.post(`apply/${id}/`, data),
+        onError: (err) => {
+            const parsed = parseApplyErrors(err);
+            setFieldErrors(parsed.fieldErrors);
+            setGeneralError(parsed.generalError);
+        },
     });
 
-    const handleChange = (e) => setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+        setFormData(prev => ({ ...prev, [name]: value }));
+        if (fieldErrors[name]) {
+            setFieldErrors(prev => {
+                const next = { ...prev };
+                delete next[name];
+                return next;
+            });
+        }
+    };
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        mutation.mutate(formData);
+        setFieldErrors({});
+        setGeneralError('');
+        const trimmed = Object.fromEntries(
+            Object.entries(formData).map(([key, value]) => [key, typeof value === 'string' ? value.trim() : value])
+        );
+        mutation.mutate(trimmed);
     };
 
     if (isLoading) return <AppLoading />;
     if (isJobError || !job) return <JobNF />;
     if (mutation.isSuccess) return <AppSuccess job={job} />;
-
-    const errorMsg = mutation.isError 
-        ? (mutation.error?.response?.data?.message || mutation.error?.response?.data?.error || "Failed to submit application.") 
-        : '';
 
     return (
         <div className="min-h-screen bg-[#0a0a0a] flex flex-col font-['Poppins',sans-serif]">
@@ -91,21 +142,41 @@ export default function ApplyForm() {
                         
                 <div className='w-full lg:w-7/12 max-w-xl bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-8 z-10 shadow-2xl'>
                     
-                    {mutation.isError && (
+                    {generalError && (
                         <div className="mb-6 flex justify-center w-full">
-                            <Wrongs msg={errorMsg} onClose={() => mutation.reset()} />
+                            <Wrongs msg={generalError} onClose={() => { setGeneralError(''); mutation.reset(); }} />
                         </div>
                     )}
 
-                    <form onSubmit={handleSubmit} className='space-y-6'>
+                    <form onSubmit={handleSubmit} noValidate className='space-y-6'>
                         <div className="space-y-4">
                             <div>
                                 <label className='block text-zinc-300 text-sm font-medium mb-2'>Email Address <span className="text-green-500">*</span></label>
-                                <input type="email" name="email" value={formData.email} onChange={handleChange} required placeholder="you@example.com" className={inputClass} />
+                                <input
+                                    type="email"
+                                    name="email"
+                                    value={formData.email}
+                                    onChange={handleChange}
+                                    required
+                                    aria-invalid={Boolean(fieldErrors.email)}
+                                    placeholder="you@example.com"
+                                    className={fieldErrors.email ? inputErrorClass : inputClass}
+                                />
+                                {fieldErrors.email && <p role="alert" className="mt-1.5 text-xs text-red-400">{fieldErrors.email}</p>}
                             </div>
                             <div>
                                 <label className='block text-zinc-300 text-sm font-medium mb-2'>Resume URL <span className="text-green-500">*</span></label>
-                                <input type="url" name="resume_link" value={formData.resume_link} onChange={handleChange} required placeholder="https://drive.google.com/..." className={inputClass} />
+                                <input
+                                    type="url"
+                                    name="resume_link"
+                                    value={formData.resume_link}
+                                    onChange={handleChange}
+                                    required
+                                    aria-invalid={Boolean(fieldErrors.resume_link)}
+                                    placeholder="https://drive.google.com/..."
+                                    className={fieldErrors.resume_link ? inputErrorClass : inputClass}
+                                />
+                                {fieldErrors.resume_link && <p role="alert" className="mt-1.5 text-xs text-red-400">{fieldErrors.resume_link}</p>}
                             </div>
                         </div>
 
@@ -119,7 +190,16 @@ export default function ApplyForm() {
                             {optionalFields.map(({ name, label, placeholder }) => (
                                 <div key={name}>
                                     <label className='block text-zinc-400 text-xs font-medium mb-1.5'>{label}</label>
-                                    <input type="url" name={name} value={formData[name] || ''} onChange={handleChange} placeholder={placeholder} className={`${inputClass} px-3 py-2.5`} />
+                                    <input
+                                        type="url"
+                                        name={name}
+                                        value={formData[name] || ''}
+                                        onChange={handleChange}
+                                        aria-invalid={Boolean(fieldErrors[name])}
+                                        placeholder={placeholder}
+                                        className={`${fieldErrors[name] ? inputErrorClass : inputClass} px-3 py-2.5`}
+                                    />
+                                    {fieldErrors[name] && <p role="alert" className="mt-1.5 text-xs text-red-400">{fieldErrors[name]}</p>}
                                 </div>
                             ))}
                         </div>
